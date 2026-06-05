@@ -1,0 +1,6 @@
+# CODEOWNERS — SWG-001 §16
+# All changes require review from the project owner.
+
+*                          @itej89
+research/docs/             @itej89
+src/ws_numbers/analysis/   @itej89

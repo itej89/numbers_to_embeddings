@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets & local config
+.env
+.claude/
+
+# Results & checkpoints (large binary files)
+results/
+logs/
+*.pt
+*.pth
+
+# OS
+.DS_Store
+Thumbs.db
