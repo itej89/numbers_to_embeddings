@@ -5,7 +5,7 @@
 **Project:** ws_numbers  
 **Author:** itej89  
 **Created:** 2026-06-02  
-**Last Updated:** 2026-06-06 (v3.12.0 — R-034 CONFIRMED: ALL 20 PASS. sub_zero_acc=0.984. Dual-network signed arithmetic fully confirmed. E-032→E-034 progression: 0.809→0.860→0.984.)  
+**Last Updated:** 2026-06-06 (v3.13.0 — H-035/E-035 pre-registered: single-network signed arithmetic. Full signed range in one 128D embedder, sign implicit in direction. Next experiment when ready.)  
 
 ---
 
@@ -2938,7 +2938,58 @@ Phase 1 will show: chain direction ≈ correct (the model partially generalizes)
 2. sub_zero_acc still fails: norm suppression weight too small — add explicit weight multiplier
 3. funct_confusion seed instability (seen in E-033 seed 123): monitor per-seed, not just mean
 
-**Linked Experiments:** E-034 | **Linked Results:** pending
+**Linked Experiments:** E-034 | **Linked Results:** R-034
+
+---
+
+### E-035: Single-network signed arithmetic
+
+**Hypothesis:** H-035
+**Status:** `PLANNED`
+**Created:** 2026-06-06
+
+**Motivation:** E-034 confirmed the dual-network approach (separate sign scalar + magnitude embedder + LearnedSubtract). But sign lives outside the 128D embedding — the caller must maintain it explicitly and all sign logic is hand-coded. The preferred architecture is a single network that embeds the full signed number directly, with sign encoded inside the latent space.
+
+**Architecture:**
+- `NumberEmbedder` modified to accept signed input: 2D MLP input `[log10(|x|+1)/C, sign(x)]` where `sign(x) ∈ {-1, 0, +1}`
+- One unified 128D embedding space covering `(−FP16_MAX, 0, +FP16_MAX)`
+- Two boundary parameters: `pos_inf_emb` (+∞ pole) and `neg_inf_emb` (−∞ pole, antipodal)
+- Operations (adder, muller, divider) trained on full signed range — sign is implicit in the embedding direction, not a separate scalar
+- No LearnedSubtract — `a + (−b)` is just `adder(e(a), e(−b))` since `e(−b)` already encodes the negative sign
+
+**Key questions this tests:**
+1. Can a single MLP learn a geometry where `e(x)` and `e(−x)` are geometrically separated (not just norm-different)?
+2. Does the adder naturally learn that `e(3) + e(−3) → e(0)` (zero vector)?
+3. Does `e(−∞)` emerge as antipodal to `e(+∞)` without explicit antipodal loss, or is it needed?
+4. Does mul learn sign correctly: `e(−3) × e(−2) → e(+6)` (direction flips twice)?
+
+**Metrics (proposed — 24 total):**
+- All 12 E-031 magnitude metrics (positive subrange)
+- `signed_add_acc`: cosim(adder(e(a), e(b)), e(a+b)) for mixed-sign pairs, want >0.90
+- `signed_mul_acc`: cosim(muller(e(a), e(b)), e(a×b)) for mixed-sign pairs, want >0.90
+- `sign_separation`: dist(e(x), e(−x)) for x>0, want >0.5 (positive and negative embeddings are geometrically separated)
+- `zero_recovery`: norm(adder(e(x), e(−x))) want <0.1 (x + (−x) = 0)
+- `neg_inf_antipodal`: −cosim(pos_inf_emb, neg_inf_emb) want >0.90
+- `signed_chain_div`: e(−a)/e(subnorm) → neg_inf_emb, want >0.90
+- `signed_chain_mul_inf`: e(−a/0) × e(c) → neg_inf_emb (sign preserved through chain), want >0.90
+- `signed_overflow_add`: e(large_neg) + e(large_neg) → neg_inf_emb, want >0.90
+- `value_ordering_neg`: negative range ordering monotone (more negative → closer to neg_inf), want >0.95
+
+**Scripts:** `/tmp/run_e035.py`, `/tmp/val_e035.py`
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 200k steps (more steps: larger input space)
+
+---
+
+### H-035: Single-network signed arithmetic embeds full signed range with sign implicit in embedding direction
+
+**Status:** `PENDING`
+**Created:** 2026-06-06
+
+**Claim:** A single `NumberEmbedder` with 2D signed input learns a geometry where: (1) positive and negative embeddings are directionally separated, (2) adder handles cross-sign addition without a separate subtractor, (3) pos_inf_emb and neg_inf_emb are antipodal, (4) all chain arithmetic through singularities is preserved.
+
+**Pre-registration reasoning:** The 2D input `[norm_encode(|x|), sign(x)]` gives the MLP an explicit sign signal. The MLP has capacity to map this to directionally-separated regions of ℝ¹²⁸. The adder already handles `e(large) + e(small) → e(sum)` — with signed embeddings it just needs to also handle cases where direction reverses. The risk is that the adder conflates direction-flip (sign change) with magnitude reduction, since both can produce a smaller-norm output.
+
+**Linked Experiments:** E-035 | **Linked Results:** pending
 
 ---
 
@@ -3121,6 +3172,7 @@ With inf_emb, step 1 produces a real vector. If adder and muller are trained to 
 | H-032 | Dual-network signed arithmetic achieves sub_acc>0.90, sub_zero_acc>0.90, neg_inf_antipodal>0.90 and all 21 E-031 metrics | E-032 | R-032 | `REFUTED — 19/20: sub_zero_acc=0.809 ❌. All other signed metrics pass: sub_acc=1.000, neg_inf_antipodal=1.000, cross_sign_add=1.000. Fix: norm suppression for diff≈0 subtractor inputs (E-033).` |
 | H-033 | Norm suppression for equal-magnitude subtractor inputs fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics | E-033 | R-033 | `REFUTED — sub_zero_acc=0.860 (improved from 0.809 but below 0.90). Conditional filter fires too rarely with log-uniform sampling. Fix: dedicated equal-pair batch component (E-034).` |
 | H-034 | Explicit equal-pair batch component (25% of n_cross) fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics | E-034 | R-034 | `CONFIRMED — ALL 20 PASS. sub_zero_acc=0.984 (from 0.809→0.860→0.984). Dual-network signed arithmetic fully confirmed.` |
+| H-035 | Single-network signed arithmetic embeds full signed range with sign implicit in embedding direction | E-035 | pending | `PENDING — E-035 PLANNED` |
 
 ---
 
