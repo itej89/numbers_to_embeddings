@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="22" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e" text-anchor="middle">Lorentz Model — Hyperboloid  x₀²−x₁²−x₂²=1</text>
+
+  <!-- ============================================================ -->
+  <!-- 3D Axes from origin (250,230) -->
+  <!-- ============================================================ -->
+
+  <!-- x₁ axis (right-forward) -->
+  <line x1="250" y1="230" x2="370" y2="270" stroke="#1c2833" stroke-width="1.5" marker-end="url(#axisArrow)"/>
+  <text x="378" y="275" font-family="monospace" font-size="11" fill="#1c2833">x₁</text>
+
+  <!-- x₂ axis (left-forward) -->
+  <line x1="250" y1="230" x2="130" y2="270" stroke="#1c2833" stroke-width="1.5" marker-end="url(#axisArrow)"/>
+  <text x="112" y="275" font-family="monospace" font-size="11" fill="#1c2833">x₂</text>
+
+  <!-- x₀ axis (upward, time-like) -->
+  <line x1="250" y1="230" x2="250" y2="80" stroke="#1c2833" stroke-width="1.5" marker-end="url(#axisArrow)"/>
+  <text x="254" y="70" font-family="monospace" font-size="11" fill="#1c2833">x₀</text>
+
+  <defs>
+    <marker id="axisArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L7,3.5 Z" fill="#1c2833"/>
+    </marker>
+    <marker id="purpleArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L6,3 Z" fill="#7d3c98"/>
+    </marker>
+  </defs>
+
+  <!-- ============================================================ -->
+  <!-- Hyperboloid cross-sections (ellipses at different x₀ heights) -->
+  <!-- ============================================================ -->
+
+  <!-- x₀=3.0 (topmost, largest, most transparent) -->
+  <ellipse cx="250" cy="104" rx="160" ry="68" fill="none" stroke="#7d3c98" stroke-width="1" opacity="0.3"/>
+
+  <!-- x₀=2.5 -->
+  <ellipse cx="250" cy="136" rx="120" ry="52" fill="none" stroke="#7d3c98" stroke-width="1.2" opacity="0.5"/>
+
+  <!-- x₀=2.0 -->
+  <ellipse cx="250" cy="168" rx="80" ry="35" fill="none" stroke="#7d3c98" stroke-width="1.5" opacity="0.7"/>
+
+  <!-- x₀=1.5 -->
+  <ellipse cx="250" cy="200" rx="40" ry="18" fill="none" stroke="#7d3c98" stroke-width="1.5" opacity="0.8"/>
+
+  <!-- x₀=1.0 (vertex) -->
+  <ellipse cx="250" cy="230" rx="3" ry="2" fill="#d2b4de" stroke="#7d3c98" stroke-width="1"/>
+
+  <!-- ============================================================ -->
+  <!-- Surface outline lines connecting ellipse edges -->
+  <!-- Left side: left edges of each ellipse connected downward -->
+  <!-- ============================================================ -->
+
+  <!-- Left edge outline: from x₀=1.5 down to vertex, then up through levels -->
+  <!-- Left edges approx: x₀=1.5→(210,200), x₀=2.0→(170,168), x₀=2.5→(130,136), x₀=3.0→(90,104) -->
+  <polyline points="247,230 210,200 170,168 130,136 90,104"
+            fill="none" stroke="#7d3c98" stroke-width="1.5"/>
+
+  <!-- Right edges approx: x₀=1.5→(290,200), x₀=2.0→(330,168), x₀=2.5→(370,136), x₀=3.0→(410,104) -->
+  <polyline points="253,230 290,200 330,168 370,136 410,104"
+            fill="none" stroke="#7d3c98" stroke-width="1.5"/>
+
+  <!-- ============================================================ -->
+  <!-- Height tick labels on x₀ axis -->
+  <!-- ============================================================ -->
+  <line x1="246" y1="230" x2="254" y2="230" stroke="#1c2833" stroke-width="1"/>
+  <text x="240" y="234" font-family="monospace" font-size="8" fill="#1c2833" text-anchor="end">1.0</text>
+
+  <line x1="246" y1="200" x2="254" y2="200" stroke="#1c2833" stroke-width="1"/>
+  <text x="240" y="204" font-family="monospace" font-size="8" fill="#1c2833" text-anchor="end">1.5</text>
+
+  <line x1="246" y1="168" x2="254" y2="168" stroke="#1c2833" stroke-width="1"/>
+  <text x="240" y="172" font-family="monospace" font-size="8" fill="#1c2833" text-anchor="end">2.0</text>
+
+  <line x1="246" y1="136" x2="254" y2="136" stroke="#1c2833" stroke-width="1"/>
+  <text x="240" y="140" font-family="monospace" font-size="8" fill="#1c2833" text-anchor="end">2.5</text>
+
+  <line x1="246" y1="104" x2="254" y2="104" stroke="#1c2833" stroke-width="1"/>
+  <text x="240" y="108" font-family="monospace" font-size="8" fill="#1c2833" text-anchor="end">3.0</text>
+
+  <!-- ============================================================ -->
+  <!-- Point P on x₀=1.5 ellipse -->
+  <!-- ============================================================ -->
+  <circle cx="250" cy="200" r="5" fill="#c0392b"/>
+  <text x="258" y="197" font-family="monospace" font-size="9" fill="#c0392b">P = (x₀, x₁, x₂)</text>
+
+  <!-- ============================================================ -->
+  <!-- Annotations -->
+  <!-- ============================================================ -->
+
+  <!-- "upper sheet: x₀ > 0" -->
+  <text x="330" y="155" font-family="monospace" font-size="9" fill="#7d3c98" font-style="italic">upper sheet: x₀ &gt; 0</text>
+
+  <!-- Constraint label near vertex -->
+  <text x="265" y="244" font-family="monospace" font-size="8" fill="#7d3c98">x₀²−x₁²−x₂²=1</text>
+  <!-- Small arrow from label to vertex dot -->
+  <line x1="263" y1="237" x2="253" y2="232" stroke="#7d3c98" stroke-width="0.8" marker-end="url(#purpleArrow)"/>
+
+  <!-- Dashed lines showing how surface flares out -->
+  <line x1="250" y1="230" x2="210" y2="200" stroke="#7d3c98" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+  <line x1="250" y1="230" x2="290" y2="200" stroke="#7d3c98" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+
+  <!-- "distances grow" annotation with bracket -->
+  <line x1="415" y1="104" x2="425" y2="104" stroke="#7f8c8d" stroke-width="0.8"/>
+  <line x1="295" y1="200" x2="425" y2="200" stroke="#7f8c8d" stroke-width="0.8"/>
+  <line x1="425" y1="104" x2="425" y2="200" stroke="#7f8c8d" stroke-width="0.8"/>
+  <text x="432" y="148" font-family="monospace" font-size="7.5" fill="#7f8c8d">grows</text>
+  <text x="432" y="158" font-family="monospace" font-size="7.5" fill="#7f8c8d">quickly</text>
+
+  <!-- Formula box -->
+  <rect x="25" y="284" width="450" height="38" rx="4" fill="#f0f0f4" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="301" font-family="monospace" font-size="10" fill="#1c2833" text-anchor="middle">Constraint: x₀² − x₁² − ··· − xd² = 1,  x₀ &gt; 0</text>
+  <text x="250" y="316" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">numerically stable alternative to Poincaré ball</text>
+
+  <!-- Bottom note -->
+  <rect x="25" y="328" width="450" height="26" rx="4" fill="#f5f0fa" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="345" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">Each cross-section (x₀=const) is a sphere in ℝᵈ. Radius grows as cosh(r) with hyperbolic distance r.</text>
+</svg>

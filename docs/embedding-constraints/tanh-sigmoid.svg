@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <!-- Background -->
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="28" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e">Tanh / Sigmoid - Hypercube [-1,+1]^d</text>
+
+  <!-- Saturation shading: left |x|>2 region (x=60 to x=150) -->
+  <rect x="60" y="48" width="90" height="232" fill="#fdecea" opacity="0.5"/>
+  <!-- Saturation shading: right |x|>2 region (x=350 to x=440) -->
+  <rect x="350" y="48" width="90" height="232" fill="#fdecea" opacity="0.5"/>
+
+  <!-- Saturation labels -->
+  <text x="105" y="100" text-anchor="middle" font-family="monospace" font-size="9" font-style="italic" fill="#c0392b">saturation</text>
+  <text x="395" y="100" text-anchor="middle" font-family="monospace" font-size="9" font-style="italic" fill="#c0392b">saturation</text>
+
+  <!-- Axes -->
+  <!-- X axis at y=170 -->
+  <line x1="55" y1="170" x2="450" y2="170" stroke="#bbb" stroke-width="1"/>
+  <!-- Y axis at x=250 -->
+  <line x1="250" y1="45" x2="250" y2="285" stroke="#bbb" stroke-width="1"/>
+
+  <!-- Axis arrow tips -->
+  <polygon points="450,170 443,166 443,174" fill="#bbb"/>
+  <polygon points="250,45 246,52 254,52" fill="#bbb"/>
+
+  <!-- X axis tick marks and labels -->
+  <!-- -3 at x=100 -->
+  <line x1="100" y1="167" x2="100" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="100" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">-3</text>
+  <!-- -2 at x=150 -->
+  <line x1="150" y1="167" x2="150" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="150" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">-2</text>
+  <!-- -1 at x=200 -->
+  <line x1="200" y1="167" x2="200" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="200" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">-1</text>
+  <!-- 0 at x=250 -->
+  <text x="240" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">0</text>
+  <!-- 1 at x=300 -->
+  <line x1="300" y1="167" x2="300" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="300" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">1</text>
+  <!-- 2 at x=350 -->
+  <line x1="350" y1="167" x2="350" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="350" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">2</text>
+  <!-- 3 at x=400 -->
+  <line x1="400" y1="167" x2="400" y2="173" stroke="#7f8c8d" stroke-width="1"/>
+  <text x="400" y="185" text-anchor="middle" font-family="monospace" font-size="9" fill="#7f8c8d">3</text>
+
+  <!-- Y axis labels -->
+  <text x="232" y="263" text-anchor="end" font-family="monospace" font-size="9" fill="#7f8c8d">-1</text>
+  <text x="232" y="83" text-anchor="end" font-family="monospace" font-size="9" fill="#7f8c8d">+1</text>
+
+  <!-- Asymptote dashed lines -->
+  <!-- +1 asymptote at y=80 -->
+  <line x1="55" y1="80" x2="445" y2="80" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <!-- -1 asymptote at y=260 -->
+  <line x1="55" y1="260" x2="445" y2="260" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- Asymptote labels -->
+  <text x="452" y="83" font-family="monospace" font-size="8" fill="#c0392b">+1 limit</text>
+  <text x="452" y="263" font-family="monospace" font-size="8" fill="#c0392b">-1 limit</text>
+
+  <!-- tanh curve polyline: x_svg = 250 + x*50, y_svg = 170 - tanh(x)*90 -->
+  <polyline
+    points="100,267.5 125,261 150,248 175,228 200,203 225,177 250,170 275,163 300,137 325,112 350,92 375,79 400,72.5"
+    fill="none" stroke="#2471a3" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- tanh(x) label near curve -->
+  <text x="282" y="148" font-family="monospace" font-size="10" font-weight="bold" fill="#2471a3">tanh(x)</text>
+
+  <!-- Formula box -->
+  <rect x="30" y="300" width="440" height="22" rx="4" fill="#f0f0f4" stroke="#ddd"/>
+  <text x="250" y="315" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1a1a2e">tanh(x) in (-1,+1)^d   sigmoid(x) in (0,1)^d   - per-dimension bound</text>
+</svg>

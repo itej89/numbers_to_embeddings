@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="22" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e" text-anchor="middle">Softmax — Probability Simplex</text>
+
+  <!-- Median dashed lines (from each vertex to opposite edge midpoint) -->
+  <!-- A=(250,70), B=(90,300), C=(410,300) -->
+  <!-- Midpoint of BC = (250,300), A to midBC -->
+  <line x1="250" y1="70" x2="250" y2="300" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Midpoint of AC = (330,185), B to midAC -->
+  <line x1="90" y1="300" x2="330" y2="185" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Midpoint of AB = (170,185), C to midAB -->
+  <line x1="410" y1="300" x2="170" y2="185" stroke="#ccc" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <!-- Triangle: A=(250,70), B=(90,300), C=(410,300) -->
+  <polygon points="250,70 90,300 410,300" fill="#eaf4fb" stroke="#2471a3" stroke-width="2"/>
+
+  <!-- Vertex labels -->
+  <text x="250" y="58" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₁=1, x₂=0, x₃=0</text>
+
+  <text x="55" y="315" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₁=0,</text>
+  <text x="55" y="326" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₂=1,</text>
+  <text x="55" y="337" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₃=0</text>
+
+  <text x="445" y="315" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₁=0,</text>
+  <text x="445" y="326" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₂=0,</text>
+  <text x="445" y="337" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">x₃=1</text>
+
+  <!-- Vertex tick marks -->
+  <circle cx="250" cy="70"  r="3" fill="#2471a3"/>
+  <circle cx="90"  cy="300" r="3" fill="#2471a3"/>
+  <circle cx="410" cy="300" r="3" fill="#2471a3"/>
+
+  <!-- Interior labels -->
+  <text x="250" y="230" font-family="monospace" font-size="8.5" fill="#7f8c8d" text-anchor="middle">all entries ≥ 0</text>
+  <text x="250" y="242" font-family="monospace" font-size="8.5" fill="#7f8c8d" text-anchor="middle">sum = 1</text>
+
+  <!-- P1: centroid (250,215) — purple, equal distribution -->
+  <circle cx="250" cy="215" r="6" fill="#7d3c98"/>
+  <text x="258" y="210" font-family="monospace" font-size="8" fill="#7d3c98">(⅓, ⅓, ⅓)</text>
+
+  <!-- P2: (210,150) — blue, top-heavy -->
+  <circle cx="210" cy="150" r="6" fill="#2471a3"/>
+  <text x="218" y="146" font-family="monospace" font-size="8" fill="#2471a3">(0.6, 0.3, 0.1)</text>
+
+  <!-- P3: (175,260) — green, closer to B -->
+  <circle cx="175" cy="260" r="6" fill="#1e8449"/>
+  <text x="145" y="255" font-family="monospace" font-size="8" fill="#1e8449" text-anchor="end">(0.1, 0.7, 0.2)</text>
+
+  <!-- P4: (335,225) — orange, closer to C -->
+  <circle cx="335" cy="225" r="6" fill="#ca6f1e"/>
+  <text x="343" y="221" font-family="monospace" font-size="8" fill="#ca6f1e">(0.05, 0.15, 0.8)</text>
+
+  <!-- Legend dots -->
+  <circle cx="40" cy="78" r="5" fill="#7d3c98"/>
+  <text x="50" y="82" font-family="monospace" font-size="8" fill="#7d3c98">uniform</text>
+  <circle cx="40" cy="95" r="5" fill="#2471a3"/>
+  <text x="50" y="99" font-family="monospace" font-size="8" fill="#2471a3">peaked x₁</text>
+  <circle cx="40" cy="112" r="5" fill="#1e8449"/>
+  <text x="50" y="116" font-family="monospace" font-size="8" fill="#1e8449">peaked x₂</text>
+  <circle cx="40" cy="129" r="5" fill="#ca6f1e"/>
+  <text x="50" y="133" font-family="monospace" font-size="8" fill="#ca6f1e">peaked x₃</text>
+
+  <!-- Formula box -->
+  <rect x="30" y="262" width="440" height="38" rx="4" fill="#f0f0f4" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="279" font-family="monospace" font-size="10" fill="#1c2833" text-anchor="middle">softmax(x)ᵢ = exp(xᵢ) / Σ exp(xⱼ)</text>
+  <text x="250" y="294" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">lives on the probability simplex</text>
+
+  <!-- Bottom note -->
+  <rect x="30" y="308" width="440" height="40" rx="4" fill="#f0f4f0" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="323" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">The simplex is the set of all valid probability distributions over 3 classes.</text>
+  <text x="250" y="338" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">Softmax maps any real vector to a point on this surface.</text>
+</svg>

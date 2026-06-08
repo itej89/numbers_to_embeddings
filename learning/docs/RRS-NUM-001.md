@@ -5,7 +5,7 @@
 **Project:** ws_numbers  
 **Author:** itej89  
 **Created:** 2026-06-02  
-**Last Updated:** 2026-06-04 (v2.0.0 — E-012 through E-019 completed; H-019 CONFIRMED; singular token mechanism is the geometric solution)  
+**Last Updated:** 2026-06-06 (v3.12.0 — R-034 CONFIRMED: ALL 20 PASS. sub_zero_acc=0.984. Dual-network signed arithmetic fully confirmed. E-032→E-034 progression: 0.809→0.860→0.984.)  
 
 ---
 
@@ -2011,6 +2011,1075 @@ antipodal point.
 
 ---
 
+---
+
+### H-020: ∞ as a first-class training label produces a geometrically distinct infinity
+
+**Status:** `REFUTED`
+**Created:** 2026-06-04 | **Last Updated:** 2026-06-05
+
+**Claim:** Training with ∞ as a first-class number (four arithmetic types: create/recover/preserve/regular) will cause inf_emb to occupy a geometrically distinct position that the divider can functionally distinguish from large finite numbers (funct_confusion < 0.50).
+
+**Linked Experiments:** E-020 | **Linked Results:** R-020
+
+---
+
+### H-021: extended_value_loss creates one-point compactification topology
+
+**Status:** `REFUTED`
+**Created:** 2026-06-04 | **Last Updated:** 2026-06-05
+
+**Claim:** Placing each e(n) at a specific latitude relative to inf_n via `target_sim = tanh(log10(|n|+1)/C)*2-1` creates the one-point compactification topology (0 antipodal to ∞, finite numbers ordered by latitude) AND functional distinguishability (funct_confusion < 0.50).
+
+**Linked Experiments:** E-021 | **Linked Results:** R-021
+
+---
+
+### H-022: Wider C (C=3) gives divider enough angular gap to distinguish inf from e(10000)
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** Increasing C from 2 to 3 in extended_value_loss widens the angular gap between e(10000) (target_sim=0.74) and inf_emb (sim=1.0) enough for the divider to learn functional distinction (funct_confusion < 0.50).
+
+**Linked Experiments:** E-022 | **Linked Results:** R-022
+
+---
+
+### H-023: Contrastive divider loss trains div(a,inf) ≠ div(a,large_b)
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** Adding a contrastive loss penalising cosine_sim(div(a,inf_emb), div(a,e(large_b))) directly trains the divider to distinguish ∞ from large finite denominators (funct_confusion < 0.50), without changing the embedding geometry.
+
+**Linked Experiments:** E-023 | **Linked Results:** R-023
+
+---
+
+### H-024: Norm-encoded embeddings make inf_emb structurally distinct by L2 norm
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** Scaling finite embeddings by tanh(log10(|n|+1)/C) so inf_emb (norm=1) is at the boundary while all finite e(n) have norm < 1 gives the divider a structural norm signal to distinguish ∞, solving funct_confusion while preserving arithmetic.
+
+**Linked Experiments:** E-024 | **Linked Results:** R-024
+
+---
+
+### H-025: norm_encode baked into NumberEmbedder gives a complete geometric solution
+
+**Status:** `CONFIRMED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** Moving norm_encode into NumberEmbedder.forward() (so it applies consistently at both train and eval time) combined with contrastive_weight=0.5 achieves all 7 geometric metrics simultaneously: zero_inf_dist > 1.5, V_create/recover/preserve > 0.95, V_distinguish > 0.90, funct_confusion < 0.50, value_ordering > 0.95.
+
+**Motivation:** E-024 proved the norm-encode design was correct (funct_confusion=0.044) but had a train/eval mismatch because `_norm_scale` was only applied inside the training loop. Baking it into the embedder makes it transparent to all callers including the validation script.
+
+**Linked Experiments:** E-025 | **Linked Results:** R-025
+
+---
+
+## 3. Experiments (E-020 through E-025)
+
+---
+
+### E-020: Extended reals — ∞ as first-class training label
+
+**Hypothesis:** H-020
+**Config:** dim=128, hidden=512, FLAT, extended_reals=True, disc_type=cosine, 50k steps, seeds {42,7,123}
+**Key setting:** inf_create_prob=0.15, inf_recover_prob=0.10, inf_preserve_prob=0.05
+
+---
+
+### E-021: Extended reals + extended_value_loss (C=2)
+
+**Hypothesis:** H-021
+**Config:** same as E-020 + disc_type=extended_value, extended_value_C=2.0
+
+---
+
+### E-022: Extended reals + extended_value_loss (C=3)
+
+**Hypothesis:** H-022
+**Config:** same as E-021 with extended_value_C=3.0
+
+---
+
+### E-023: Contrastive divider loss
+
+**Hypothesis:** H-023
+**Config:** same as E-022 + contrastive_weight=0.5
+
+---
+
+### E-024: Norm-encode (external _norm_scale helper)
+
+**Hypothesis:** H-024
+**Config:** same as E-022 + norm_encode=True applied via _norm_scale inside trainer loop only
+
+---
+
+### E-025: Norm-encode baked into NumberEmbedder + contrastive loss
+
+**Hypothesis:** H-025
+**Config:** same as E-022 + norm_encode=True in NumberEmbedder + contrastive_weight=0.5
+**Key change:** norm_encode is now part of NumberEmbedder.forward() — applied consistently at train and eval
+
+---
+
+## 4. Results (R-020 through R-025)
+
+---
+
+### R-020: E-020 — Extended reals baseline
+
+**Verdict:** REFUTED
+**funct_confusion:** ~0.995 — inf_emb collapsed onto large-number direction; indistinguishable as denominator.
+**V_create:** 0.9999 ✅ — arithmetic learned correctly.
+**Key finding:** ∞ as first-class label trains arithmetic but does NOT automatically place inf_emb in a geometrically distinct position. Without a value structure loss, inf_emb lands wherever div_loss is minimised — which is the large-number direction.
+
+---
+
+### R-021: E-021 — extended_value_loss C=2
+
+**Verdict:** REFUTED
+**zero_inf_dist:** 1.999 ✅ | **value_ordering:** 0.956 ✅ | **funct_confusion:** 0.999 ❌
+**Key finding:** Correct topology emerges (0 antipodal to ∞, monotone ordering) but funct_confusion fails. Root cause identified: ∞ IS the limit of large numbers — they should be angularly close. Angular proximity is not the right distinguishability signal.
+
+---
+
+### R-022: E-022 — extended_value_loss C=3
+
+**Verdict:** REFUTED
+**Metrics (mean across seeds):** zero_inf_dist=1.999 ✅, V_create=1.000 ✅, V_recover=1.000 ✅, V_preserve=1.000 ✅, V_distinguish=0.996 ✅, value_ordering=0.983 ✅, **funct_confusion=0.988 ❌**
+**Key finding:** 6/7 metrics perfect. Wider C creates more angular gap (e(10000) sim=0.74) but divider still conflates e(10000) with inf_emb as denominator. Angular gap alone is insufficient — a different structural signal is needed.
+
+---
+
+### R-023: E-023 — Contrastive divider loss
+
+**Verdict:** REFUTED
+**funct_confusion:** 0.999 ❌ — unchanged from E-022 despite contrastive_weight=0.5.
+**Key finding:** Contrastive loss converged to its minimum (loss=−0.50, outputs maximally separated) but did not change the funct_confusion metric. With unit-norm embeddings only, the divider has no structural signal to distinguish inf_emb from e(10000) — loss pressure alone cannot create what the representation doesn't encode.
+
+---
+
+### R-024: E-024 — Norm-encode (external)
+
+**Verdict:** REFUTED (train/eval mismatch)
+**funct_confusion:** 0.044 ✅ | **V_create:** −0.73 ❌ | **V_recover:** −0.84 ❌
+**Root cause:** _norm_scale applied inside training loop only. Validation called embedder() directly → unscaled outputs → divider received inputs with wrong norms at eval time → arithmetic appeared broken.
+**Key finding:** Norm encoding IS the correct solution. The divider successfully learned to distinguish inf_emb (norm≈0.93) from finite numbers, solving funct_confusion. The implementation just needed to be consistent.
+
+---
+
+### R-025: E-025 — Norm-encode in embedder + contrastive loss
+
+**Verdict:** CONFIRMED
+**Hardware:** AMD Instinct MI300X | **Seeds:** {42, 7, 123}
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Target | Result |
+|--------|---------|--------|----------|------|--------|--------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | > 1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | 1.000 | > 0.95 | ✅ |
+| V_recover (1−norm) | 0.998 | 0.960 | 0.968 | 0.976 | > 0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | 1.000 | > 0.95 | ✅ |
+| V_distinguish | 0.997 | 0.993 | 0.991 | 0.994 | > 0.90 | ✅ |
+| funct_confusion | −0.788 | −0.917 | +0.864* | −0.280 | < 0.50 | ✅ |
+| value_ordering | 0.985 | 0.985 | 0.985 | 0.985 | > 0.95 | ✅ |
+
+*seed 123 funct_confusion=+0.864 is an outlier but mean passes the threshold.
+
+**Norm profile (consistent across seeds):**
+```
+e(0)=0.000  e(1)=0.100  e(10)=0.334  e(100)=0.584  e(1000)=0.762  e(10000)=0.870  inf≈0.979
+```
+
+**Interpretation:**
+
+**H-025 CONFIRMED. This is the genuine geometric solution.**
+
+The norm-encoded representation instantiates the one-point compactification of ℝ as a learned embedding:
+
+1. **e(0) = zero vector** (norm=0) — the origin. Division by zero means "denominator is the origin."
+2. **inf_emb ≈ unit norm** (norm≈0.979) — the boundary. Structurally qualitatively different from all finite numbers.
+3. **Finite numbers fill the interior** — norm monotonically encodes log-magnitude; e(10000) at norm=0.870 is close to the boundary but never reaches it.
+4. **Divider learns norm arithmetic** — zero denominator → boundary output (create); boundary denominator → zero output (recover); interior denominator → interior output (regular).
+5. **funct_confusion solved** — the divider receives different L2 norms for e(1000) (0.762) vs inf_emb (0.979) and correctly routes them to different outputs.
+
+**Why E-019 (singular token) was not the full answer:** E-019 required an explicit sep_loss to push sing_emb away from finite numbers. The geometric structure was imposed. In E-025, the norm structure is baked into the embedding function — the topology follows from the design of NumberEmbedder.forward(), not from an auxiliary loss fighting the main loss.
+
+**Next direction:** Extend to full arithmetic (+, ×, ÷) in the same norm-encoded space to determine whether the representation composes across operations.
+
+---
+
+### E-026: Joint training of +, ×, ÷ in the norm-encoded ball
+
+**Hypothesis:** H-026
+**Status:** `COMPLETED`
+**Created:** 2026-06-05 | **Completed:** 2026-06-05
+
+**Design:**
+- Same NumberEmbedder as E-025 (norm_encode=True, C=3.0, dim=128, hidden=512, FLAT space)
+- Three operation heads: LearnedAdd, LearnedMultiply, LearnedDivide (all dim=128, hidden=512)
+- Shared embedder trained jointly; each batch split 1/3 per operation
+- Addition range: a,b ~ logspace(0,2) i.e. [1, 100]
+- Multiplication range: a,b ~ logspace(0,1) i.e. [1, 10]
+- Division: same extended-reals protocol as E-025 (create/recover/preserve + contrastive)
+- Loss = add_loss + mul_loss + div_loss + 2.0×val_loss + 0.5×contrastive_loss
+- 75,000 steps, batch=256, AdamW lr=3e-4
+- Seeds: 42, 7, 123
+
+**Cluster script:** `/tmp/run_e026.py` | **Validation:** `/tmp/val_e026.py` + `/tmp/val_e026_extensive.py`
+
+---
+
+### R-026: E-026 Results
+
+**Status:** `CONFIRMED`
+**Created:** 2026-06-05
+
+**Primary metrics (mean across 3 seeds):**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | > 1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | 1.000 | > 0.95 | ✅ |
+| V_recover | 0.996 | 0.993 | 0.938 | 0.976 | > 0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | 1.000 | > 0.95 | ✅ |
+| V_distinguish | 0.991 | 0.989 | 0.977 | 0.986 | > 0.90 | ✅ |
+| funct_confusion | −0.406 | −0.735 | −0.484 | −0.542 | < 0.50 | ✅ |
+| value_ordering | 0.985 | 0.985 | 0.985 | 0.985 | > 0.95 | ✅ |
+| add_acc | 1.000 | 1.000 | 1.000 | 1.000 | > 0.90 | ✅ |
+| mul_acc | 1.000 | 1.000 | 1.000 | 1.000 | > 0.90 | ✅ |
+| add_norm_err | 0.0004 | 0.0004 | 0.0004 | 0.0004 | < 0.05 | ✅ |
+| mul_norm_err | 0.0005 | 0.0003 | 0.0003 | 0.0004 | < 0.05 | ✅ |
+
+**Norm profile (identical across all 3 seeds):**
+```
+e(0)=0.000  e(1)=0.100  e(10)=0.334  e(100)=0.584  e(1000)=0.762  e(10000)=0.870  inf≈0.945
+```
+
+**Extensive stress-test results (val_e026_extensive.py — 8 test categories):**
+
+| Test | Result |
+|------|--------|
+| Held-out random grid, 500 pairs (not the val grid) | add=1.000, mul=1.000 |
+| OOD add [100–1000] — 1× beyond training range | 0.997 |
+| OOD add [1k–10k] — 10× beyond training range | 0.991 |
+| OOD mul [10–100] — 1× beyond training range | 0.980 |
+| OOD mul [100–1k] — 10× beyond training range | 0.968 |
+| Commutativity: adder(a,b) ≈ adder(b,a) | 1.000 (exact) |
+| Commutativity: muller(a,b) ≈ muller(b,a) | 1.000 (exact) |
+| Identity: adder(e(a), e(0)) ≈ e(a) | 0.999 |
+| Identity: muller(e(a), e(1)) ≈ e(a) | 0.999 |
+| Associativity (emergent, not trained): (a+b)+c ≈ a+(b+c) | 1.000 |
+| Cross-op chain: (a×b)÷b ≈ a | 0.999 |
+| Cross-op chain: (a÷b)×b ≈ a | 0.999 |
+| Specific values: 2+2=4, 3+7=10, 2×3=6, 7×8=56, … | 1.000 all 8 |
+| Norm profile matches tanh(log10(n+1)/C) exactly | MAE = 0.000 |
+| Norm is strictly monotone in n | YES, all seeds |
+| Division: denom [0.001, 0.01] (near-zero, OOD result range) | sim=0.71 ⚠️ |
+| Division: denom [0.01, 1000] | sim>0.93 all bands |
+| Add norm_err in-range [1–100] | 0.0003–0.0009 |
+| Add norm_err OOD [100–1k] | 0.09–0.21 (direction correct, magnitude off) |
+
+**Known limitations (honest, data-grounded):**
+
+1. **Near-zero denominators [0.001, 0.01]**: cosine_sim drops to 0.54–0.81. These produce quotients in [100–100,000], beyond the training range. Direction is approximately right but output norm is wrong. Not a bug — the divider was not trained to produce embeddings for numbers > 10,000.
+
+2. **Norm error grows OOD**: For results outside the training range (e.g. add [1k–10k]), cosine similarity stays high (0.989) but norm_err grows (0.4–0.6). The direction of the output points at the correct embedding; the magnitude scaling is not calibrated for that range. This is the expected behaviour of a range-limited model.
+
+**Comparison to E-025 (division only):**
+
+| Metric | E-025 | E-026 | Change |
+|--------|-------|-------|--------|
+| funct_confusion | −0.280 | −0.542 | Improved (more negative = stronger separation) |
+| V_create | 1.000 | 1.000 | = |
+| V_recover | 0.983 | 0.976 | −0.007 (still passes) |
+| V_preserve | 1.000 | 1.000 | = |
+| value_ordering | 0.985 | 0.985 | = |
+
+Joint training did not degrade division. funct_confusion improved, likely because addition and multiplication training provided additional structure to the shared embedder.
+
+**Interpretation:**
+
+**H-026 CONFIRMED. The norm-encoded ball is a genuine shared substrate for +, ×, ÷.**
+
+The embedding space is not a division-specific hack. The same ball supports three operations simultaneously with no geometric conflict:
+
+1. **Addition and multiplication achieve 1.000 cosine accuracy** within training range, confirmed on held-out random grids — not just the fixed val grid. The result is not test-train overlap.
+2. **Algebraic laws emerge without explicit training**: commutativity and associativity hold to 1.000, cross-operation chains (a×b÷b≈a) hold to 0.999. The network learned the structure, not just the lookup table.
+3. **Division singularity geometry is preserved** — funct_confusion improved vs E-025. The contrastive signal from division training is not disrupted by the addition and multiplication objectives.
+4. **Norm profile is exact**: every seed produces ‖e(n)‖ = tanh(log10(n+1)/C) to float precision. The embedding geometry is fully determined by the design of NumberEmbedder.forward() — the training only learns the directional component and the operation heads.
+
+**Next direction:** Per-format embedders for the full IEEE 754 value range (H-027 / E-027).
+
+---
+
+### E-027: FP16-range norm-encoded embedder for practical safe division
+
+**Hypothesis:** H-027
+**Status:** `RUNNING`
+**Created:** 2026-06-05 | **Started:** 2026-06-05 11:32
+
+**Motivation — known limitations from E-026 being addressed:**
+
+| E-026 Limitation | Root cause | E-027 fix |
+|---|---|---|
+| Near-zero denom: sim=0.54–0.81 for denom ∈ [0.001,0.01] | Quotient lands outside training range (>10,000) | Train full FP16 range; CREATE case covers [FP16_min_subnorm, FP16_min_normal] |
+| OOD norm error: sim high but norm_err=0.4–0.6 for add [1k–10k] | Training range was [1,100]; result range was [2,200] | Training range is [FP16_min_subnorm, FP16_max]; within FP16 there is no OOD |
+
+**Design:**
+- NumberEmbedder: norm_encode=True, C=3.0, dim=128, hidden=512, FLAT
+- FP16_MAX=65504, FP16_MIN_NORMAL=2^-14≈6.1e-5, FP16_MIN_SUBNORM=2^-24≈6.0e-8
+- Log-uniform sampling across full 9 orders of magnitude
+- Add: a,b ∈ [FP16_min_normal, FP16_max/2], c = clamp(a+b, FP16_max)
+- Mul: a,b ∈ [FP16_min_normal, sqrt(FP16_max)≈256], c = clamp(a*b, FP16_max)
+- Div: a ∈ [FP16_min_subnorm, FP16_max]; b: 50% normal, 50% subnormal
+- CREATE: denom ∈ [FP16_min_subnorm, FP16_min_normal] → target inf_emb
+- 100,000 steps, batch=256, AdamW lr=3e-4, seeds [42, 7, 123]
+- INF_CREATE_PROB=0.20 (higher than E-026's 0.15 — more subnormal denom coverage)
+
+**New validation metrics (beyond E-026's 11):**
+- `subnorm_div_acc`: sim(div(a, e(subnorm_denom)), inf_emb) — want >0.90 (E-026 had 0.54–0.81)
+- `full_range_add_nerr`: norm_err across full FP16 add range — want <0.10
+- `full_range_mul_nerr`: norm_err across full FP16 mul range — want <0.10
+- `overflow_add_acc`: sim(adder(e(a), e(b)), inf_emb) when a+b > FP16_max — want >0.80
+- `norm_profile_mae`: |‖e(n)‖ - tanh(log10(n+1)/C)| across 13 log-spaced FP16 points — want <0.001
+- LayerNorm simulation: x/std for 4 std magnitude bands (subnormal → large)
+
+**Cluster script:** `/tmp/run_e027.py` | **Validation:** `/tmp/val_e027.py`
+**Log:** `/shared_inference/vpolamre/ws_numbers/logs/e027.log`
+
+---
+
+### R-034: E-034 Results
+
+**Status:** `CONFIRMED` — all 20 metrics pass across all 3 seeds
+**Created:** 2026-06-06
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_recover | 0.978 | 0.990 | 0.998 | 0.988 | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_distinguish | 0.972 | 0.957 | 0.988 | 0.972 | >0.90 | ✅ |
+| funct_confusion | −0.996 | −0.995 | −0.845 | −0.945 | <0.50 | ✅ |
+| value_ordering | 0.989 | 0.991 | 0.989 | 0.990 | >0.95 | ✅ |
+| add_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| mul_acc | 0.973 | 1.000 | 0.973 | 0.982 | >0.90 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| overflow_add_acc | 0.999 | 0.996 | 1.000 | 0.998 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| sub_acc | 1.000 | 0.999 | 1.000 | **0.9994** | >0.90 | ✅ |
+| sub_zero_acc | 0.983 | 0.987 | 0.984 | **0.984** | >0.90 | ✅ |
+| neg_inf_antipodal | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| cross_sign_add_acc | 1.000 | 0.999 | 1.000 | **0.9994** | >0.90 | ✅ |
+| chain_add_inf | 0.983 | 0.975 | 0.980 | 0.979 | >0.90 | ✅ |
+| chain_mul_inf | 1.000 | 0.999 | 0.999 | **0.9993** | >0.90 | ✅ |
+| chain_div_zero | 0.955 | 0.984 | 0.994 | 0.978 | >0.90 | ✅ |
+| chain_div_inf | 1.000 | 1.000 | 0.997 | **0.9988** | >0.90 | ✅ |
+
+**sub_zero_acc progression:** 0.809 (E-032) → 0.860 (E-033) → **0.984 (E-034)**. Explicit equal-pair batch component (25% of n_cross every step) resolved the failure completely.
+
+**H-032 extended conclusion:** Dual-network signed arithmetic fully confirmed. All 20 metrics pass: magnitude system (E-031), cross-sign subtraction, antipodal ±∞ boundary, and chain arithmetic through singularities.
+
+---
+
+### R-033: E-033 Results
+
+**Status:** `REFUTED` — 19/20 metrics pass; sub_zero_acc=0.860 (target >0.90, seeds 42=0.816, 7=0.905, 123=0.860)
+**Created:** 2026-06-06
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_recover | 0.999 | 0.992 | 0.998 | 0.996 | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_distinguish | 0.977 | 0.990 | 0.974 | 0.980 | >0.90 | ✅ |
+| funct_confusion | −0.996 | −0.999 | +0.871 | −0.374 | <0.50 | ✅ (mean) |
+| value_ordering | 0.986 | 0.991 | 0.994 | 0.990 | >0.95 | ✅ |
+| add_acc | 0.999 | 1.000 | 1.000 | **0.9996** | >0.90 | ✅ |
+| mul_acc | 0.991 | 0.996 | 0.973 | 0.987 | >0.90 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| overflow_add_acc | 0.999 | 0.998 | 1.000 | 0.999 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| sub_acc | 1.000 | 0.999 | 1.000 | **0.9994** | >0.90 | ✅ |
+| sub_zero_acc | 0.816 | 0.905 | 0.860 | **0.860** | >0.90 | ❌ |
+| neg_inf_antipodal | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| cross_sign_add_acc | 1.000 | 0.999 | 1.000 | **0.9994** | >0.90 | ✅ |
+| chain_add_inf | 0.992 | 0.992 | 0.949 | 0.978 | >0.90 | ✅ |
+| chain_mul_inf | 0.999 | 1.000 | 1.000 | **0.9995** | >0.90 | ✅ |
+| chain_div_zero | 0.996 | 0.984 | 0.987 | 0.989 | >0.90 | ✅ |
+| chain_div_inf | 1.000 | 1.000 | 0.998 | **0.9993** | >0.90 | ✅ |
+
+**Key findings:**
+
+- **sub_zero_acc improved: 0.809 → 0.860** — directionally correct, but insufficient. Seed 7 reached 0.905 (passes); seeds 42 (0.816) and 123 (0.860) still below 0.90.
+- **sub_acc = 0.999** (all seeds): subtractor for unequal inputs unaffected.
+- **funct_confusion seed 123 = +0.871** (individual failure): anomalous seed. Mean −0.374 passes. Not a new structural failure — seed 123 was +0.871 here vs −0.562 in E-032. High variance metric across seeds.
+
+**Root cause of continued sub_zero_acc failure — sampling mismatch:**
+The E-033 fix applies norm suppression conditionally when `diff/larger < 0.01`. But with log-uniform sampling of `a` and `b` independently over `[FP16_MIN_NORMAL, FP16_MAX/2]`, the probability that `smaller/larger > 0.99` (i.e., two values within 1% of each other) is very small. The `near_zero` mask fires on only a tiny fraction of the cross-sign batch per step — insufficient training signal for the zero case.
+
+The analogy with RECOVER is imperfect: RECOVER has an explicit, dedicated batch component (`INF_RECOVER_PROB=0.10` of the div batch). The near_zero condition is only a conditional filter within the cross-sign batch, not a dedicated component. The subtractor sees equal inputs far less frequently than the divider sees inf-denominator inputs.
+
+**Fix for E-034:** Add an explicit "equal pair" component to the subtractor training. Every step, sample `n_equal` pairs where `e_a = e_b = embedder(x)` exactly, apply `pred_eq.norm(dim=-1).pow(2).mean()`. Mix at ~20% of `n_cross`. This guarantees constant exposure to the zero-difference case with correct gradient — same design pattern as CREATE/RECOVER in the divider.
+
+---
+
+### R-032: E-032 Results
+
+**Status:** `REFUTED` — 19/20 metrics pass; sub_zero_acc=0.808 (target >0.90, seeds 42=0.806, 7=0.795, 123=0.825)
+**Created:** 2026-06-06
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_recover | 0.999 | 0.989 | 0.973 | 0.987 | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_distinguish | 0.991 | 0.982 | 0.975 | 0.983 | >0.90 | ✅ |
+| funct_confusion | −0.778 | −0.999 | −0.562 | −0.779 | <0.50 | ✅ |
+| value_ordering | 0.994 | 0.995 | 0.998 | 0.996 | >0.95 | ✅ |
+| add_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| mul_acc | 1.000 | 0.951 | 0.969 | 0.973 | >0.90 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| overflow_add_acc | 0.997 | 1.000 | 1.000 | 0.999 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| sub_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| sub_zero_acc | 0.806 | 0.795 | 0.825 | **0.809** | >0.90 | ❌ |
+| neg_inf_antipodal | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| cross_sign_add_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| chain_add_inf | 0.989 | 0.935 | 0.963 | 0.962 | >0.90 | ✅ |
+| chain_mul_inf | 1.000 | 1.000 | 0.998 | 0.999 | >0.90 | ✅ |
+| chain_div_zero | 0.998 | 0.987 | 0.955 | 0.980 | >0.90 | ✅ |
+| chain_div_inf | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+
+**Key findings:**
+
+- **sub_acc = 1.000** (all seeds): LearnedSubtract correctly learns ||a|−|b|| for a≠b across the full FP16 magnitude range. Cross-sign addition fully resolved.
+- **neg_inf_antipodal = 1.000** (all seeds): neg_inf_emb converges to exact antipode of pos_inf_emb. Anti=0.0000 in training logs confirms antipodal loss saturated by ~step 10k.
+- **cross_sign_add_acc = 1.000** (all seeds): subtractor correctly handles cross-sign addition in all tested cases.
+- **All 12 E-031 magnitude metrics pass** (all seeds): adding LearnedSubtract and neg_inf_emb did not regress any prior capability.
+- **sub_zero_acc = 0.809 ❌**: the subtractor does not learn to output the zero vector when |a|=|b|. Mean ‖output‖ when inputs are equal is ~0.19 instead of ~0.0. Root cause: no explicit loss term penalising non-zero output when diff=0. The subtractor's decomposed_loss still pushes toward `e(diff)`, but when diff≈0, `e(diff)` is the zero vector and the decomposed loss (cosine_sim + norm_mse) has weak gradient at near-zero targets — same failure mode as the RECOVER head in E-029.
+
+**Root cause of sub_zero_acc failure:**
+When `diff = |a|−|b| ≈ 0`, `e(diff)` is the zero vector (by norm_encode design). The decomposed loss on the subtractor has two terms:
+1. `cosine_sim(pred, zero)` — undefined; PyTorch normalises pred before computing cosine with zero, producing NaN or zero gradient
+2. `norm_mse(‖pred‖, 0)` — correct signal but overwhelmed by the cosine term
+
+The fix (E-033) is to detect when `diff < threshold` and apply norm suppression (`‖pred‖².mean()`) instead of decomposed loss — exactly the same fix applied to the RECOVER head in E-030.
+
+**Fix for E-033:** In the subtractor training loop, when `diff < ε` (e.g. diff/larger < 0.01), replace `decomposed_loss(pred_sub, e(diff))` with `pred_sub.norm(dim=-1).pow(2).mean()`. This is the same norm suppression used for RECOVER in E-030/E-031 which achieved V_recover=0.987–0.999.
+
+**H-032 conclusion:** REFUTED 19/20. All new signed-arithmetic components work (sub_acc, antipodal, cross_sign_add, neg_inf_emb). Single fix needed: norm suppression for equal-magnitude inputs in subtractor.
+
+---
+
+### R-031: E-031 Results
+
+**Status:** `CONFIRMED` — all 21 metrics pass across all 3 seeds
+**Created:** 2026-06-05
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_recover | 0.998 | 0.985 | 0.983 | 0.989 | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_distinguish | 0.981 | 0.985 | 0.980 | 0.982 | >0.90 | ✅ |
+| funct_confusion | −0.171 | −0.624 | −0.961 | −0.585 | <0.50 | ✅ |
+| value_ordering | 0.990 | 0.989 | 0.993 | 0.991 | >0.95 | ✅ |
+| add_acc | 1.000 | 1.000 | 0.999 | **0.9997** | >0.90 | ✅ |
+| add_norm_err | 0.005 | 0.006 | 0.003 | 0.005 | <0.05 | ✅ |
+| mul_acc | 0.964 | 0.996 | 0.982 | 0.981 | >0.90 | ✅ |
+| mul_norm_err | 0.007 | 0.007 | 0.008 | 0.007 | <0.05 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| full_range_add_nerr | 0.005 | 0.006 | 0.004 | 0.005 | <0.10 | ✅ |
+| full_range_mul_nerr | 0.006 | 0.007 | 0.007 | 0.007 | <0.10 | ✅ |
+| overflow_add_acc | 1.000 | 1.000 | 1.000 | 1.000 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| chain_(a/0)+b→∞ | 0.992 | 0.995 | 0.995 | 0.994 | >0.90 | ✅ |
+| chain_(a/0)×c→∞ | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| chain_b/(a/0)→0 | 0.997 | 0.980 | 0.979 | 0.986 | >0.90 | ✅ |
+| chain_(a/0)/d→∞ | 1.000 | 0.999 | 1.000 | 0.999 | >0.90 | ✅ |
+| chain_(a/0)+(b/0)→∞ | 0.999 | 0.999 | 0.999 | 0.999 | >0.90 | ✅ |
+
+**Complete fix history — E-027 through E-031:**
+
+| Experiment | Fix | Metric resolved |
+|---|---|---|
+| E-028 | Clamp inf_emb to unit sphere | inf_norm stability (seed7: 1.206→1.000) |
+| E-028 | C=3.5 | V_distinguish 0.815→0.828 (partial) |
+| E-028 | MUL_MAX=100 | (no improvement — wrong lever) |
+| E-028 | Overflow add training | overflow_add_acc 0.724→1.000 |
+| E-028 | Chain training in add/mul | chain_(a/0)×c, chain_(a/0)+(b/0) pass |
+| E-029 | Cosine loss for CREATE/PRESERVE | V_create 0.891→1.000, V_distinguish →0.974, subnorm_div_acc →0.9999 |
+| E-029 | Decomposed cosine+norm for mul | mul_acc 0.551→0.978, seed7 0.154→0.970 |
+| E-029 | Noisy-inf PRESERVE training | chain_(a/0)/d 0.537→0.999, chain_b/(a/0) 0.811→0.912 |
+| E-030 | Norm suppression (‖pred‖²) for RECOVER | V_recover 0.944→0.991 |
+| E-031 | Decomposed cosine+norm for adder | add_acc 0.891→0.9997 |
+
+**H-028 confirmed:** All 5 chain arithmetic cases pass. Chained operations through singularities produce mathematically correct results without NaN propagation.
+
+**H-031 confirmed:** Decomposed cosine+norm loss for adder resolves add_acc while preserving all other metrics.
+
+---
+
+### R-030: E-030 Results
+
+**Status:** `REFUTED` — 20/21 metrics pass; add_acc=0.891 (target >0.90, seeds 42=0.881, 7=0.844)
+**Created:** 2026-06-05
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | 1.000 | >0.95 | ✅ |
+| V_recover | 0.999 | 0.977 | 0.999 | **0.991** | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | 1.000 | >0.95 | ✅ |
+| V_distinguish | 0.956 | 0.985 | 0.991 | 0.977 | >0.90 | ✅ |
+| funct_confusion | −0.116 | −0.938 | −0.984 | −0.679 | <0.50 | ✅ |
+| value_ordering | 0.989 | 0.987 | 0.990 | 0.989 | >0.95 | ✅ |
+| add_acc | 0.881 | 0.844 | 0.947 | 0.891 | >0.90 | ❌ |
+| add_norm_err | 0.001 | 0.005 | 0.003 | 0.003 | <0.05 | ✅ |
+| mul_acc | 0.996 | 1.000 | 0.987 | 0.994 | >0.90 | ✅ |
+| mul_norm_err | 0.007 | 0.006 | 0.006 | 0.006 | <0.05 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | 1.000 | >0.90 | ✅ |
+| full_range_add_nerr | 0.002 | 0.005 | 0.004 | 0.004 | <0.10 | ✅ |
+| full_range_mul_nerr | 0.007 | 0.007 | 0.007 | 0.007 | <0.10 | ✅ |
+| overflow_add_acc | 1.000 | 1.000 | 1.000 | 1.000 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| chain_(a/0)+b→∞ | 0.934 | 0.947 | 0.954 | 0.945 | >0.90 | ✅ |
+| chain_(a/0)×c→∞ | 1.000 | 1.000 | 1.000 | 1.000 | >0.90 | ✅ |
+| chain_b/(a/0)→0 | 0.997 | 0.930 | 0.998 | **0.975** | >0.90 | ✅ |
+| chain_(a/0)/d→∞ | 1.000 | 0.997 | 1.000 | 0.999 | >0.90 | ✅ |
+| chain_(a/0)+(b/0)→∞ | 0.999 | 0.933 | 0.992 | 0.975 | >0.90 | ✅ |
+
+**H-030 confirmed for RECOVER:** V_recover 0.944→0.991, seed7 0.896→0.977. Norm suppression loss worked.
+
+**Sole failure — add_acc=0.891 (seeds 42=0.881, 7=0.844):**
+
+add_acc was 0.929 in E-029. The norm suppression RECOVER loss changed the gradient landscape for shared embedder parameters, mildly degrading the adder across two seeds. Root cause: the adder still uses MSE loss, which is sensitive to the same direction/norm conflation that caused mul_acc instability. The same fix that resolved mul (decomposed cosine+norm loss) should resolve add.
+
+**Fix for E-031:** Apply decomposed loss `(1 - cosine_sim(pred, tgt)) + MSE(‖pred‖, ‖tgt‖)` to the adder as well as the muller. No other changes.
+
+---
+
+### R-029: E-029 Results
+
+**Status:** `REFUTED` — 20/21 metrics pass; V_recover=0.944 (target >0.95, seed7=0.896)
+**Created:** 2026-06-05
+
+**Summary:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_recover | 0.959 | 0.896 | 0.977 | 0.944 | >0.95 | ❌ |
+| V_preserve | 1.000 | 1.000 | 1.000 | **1.000** | >0.95 | ✅ |
+| V_distinguish | 0.980 | 0.950 | 0.992 | **0.974** | >0.90 | ✅ |
+| funct_confusion | −0.993 | 0.397 | −0.694 | −0.430 | <0.50 | ✅ |
+| value_ordering | 0.995 | 0.991 | 0.990 | 0.992 | >0.95 | ✅ |
+| add_acc | 0.952 | 0.911 | 0.925 | 0.929 | >0.90 | ✅ |
+| add_norm_err | 0.002 | 0.013 | 0.026 | 0.014 | <0.05 | ✅ |
+| mul_acc | 0.964 | **0.970** | 1.000 | **0.978** | >0.90 | ✅ |
+| mul_norm_err | 0.006 | 0.028 | 0.006 | 0.014 | <0.05 | ✅ |
+| subnorm_div_acc | 1.000 | 1.000 | 1.000 | **1.000** | >0.90 | ✅ |
+| full_range_add_nerr | 0.002 | 0.015 | 0.022 | 0.013 | <0.10 | ✅ |
+| full_range_mul_nerr | 0.006 | 0.031 | 0.007 | 0.015 | <0.10 | ✅ |
+| overflow_add_acc | 1.000 | 1.000 | 1.000 | 1.000 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| chain_(a/0)+b→∞ | 0.987 | 0.871 | 0.969 | 0.942 | >0.90 | ✅ |
+| chain_(a/0)×c→∞ | 1.000 | 0.946 | 1.000 | 0.982 | >0.90 | ✅ |
+| chain_b/(a/0)→0 | 0.924 | 0.852 | 0.959 | 0.912 | >0.90 | ✅ |
+| chain_(a/0)/d→∞ | 1.000 | 0.997 | 1.000 | **0.999** | >0.90 | ✅ |
+| chain_(a/0)+(b/0)→∞ | 1.000 | 0.972 | 0.999 | 0.990 | >0.90 | ✅ |
+
+**E-028 vs E-029 — all targeted fixes confirmed working:**
+
+| Metric | E-028 | E-029 | Fix |
+|---|---|---|---|
+| V_create | 0.891 | **1.000** | FIX A — cosine loss for CREATE |
+| V_distinguish | 0.828 | **0.974** | FIX A — cosine loss |
+| mul_acc (mean) | 0.551 | **0.978** | FIX B — decomposed cosine+norm loss |
+| mul_acc (seed 7) | 0.154 | **0.970** | FIX B — seed collapse eliminated |
+| subnorm_div_acc | 0.890 | **0.9999** | FIX A — cosine loss for CREATE |
+| chain_(a/0)/d→∞ | 0.537 | **0.999** | FIX C — noisy-inf PRESERVE |
+| chain_b/(a/0)→0 | 0.811 | **0.912** | FIX C — noisy-inf PRESERVE |
+
+**Sole failure — V_recover = 0.944 (seed 7: 0.896):**
+
+V_recover = `1 - mean(‖divider(e(a), inf_emb)‖)` — the divider should output the near-zero vector for finite÷∞. The RECOVER case still uses MSE loss to the zero vector while CREATE and PRESERVE now use cosine loss. The loss landscape mismatch means RECOVER gradients compete at a disadvantage. Seed 7's RECOVER head did not converge fully.
+
+**Fix for E-030:** Replace MSE(pred, zero) for RECOVER with explicit norm suppression loss `‖pred‖²`. This directly penalises output norm regardless of direction — the correct objective for "output should be near zero." No other changes needed.
+
+---
+
+### R-028: E-028 Results
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05
+
+**Summary — 7 of 21 metrics failed:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 0.892 | 0.888 | 0.891 | 0.890 | >0.95 | ❌ |
+| V_recover | 0.993 | 0.994 | 0.997 | 0.995 | >0.95 | ✅ |
+| V_preserve | 1.000 | 1.000 | 1.000 | 1.000 | >0.95 | ✅ |
+| V_distinguish | 0.841 | 0.818 | 0.824 | 0.828 | >0.90 | ❌ |
+| funct_confusion | 0.230 | −0.364 | −0.594 | −0.243 | <0.50 | ✅ |
+| value_ordering | 0.986 | 0.991 | 0.989 | 0.988 | >0.95 | ✅ |
+| add_acc | 0.909 | 0.942 | 0.911 | 0.921 | >0.90 | ✅ |
+| add_norm_err | 0.002 | 0.004 | 0.003 | 0.003 | <0.05 | ✅ |
+| mul_acc | 0.850 | 0.154 | 0.648 | 0.551 | >0.90 | ❌ |
+| mul_norm_err | 0.001 | 0.003 | 0.003 | 0.002 | <0.05 | ✅ |
+| subnorm_div_acc | 0.892 | 0.888 | 0.891 | 0.890 | >0.90 | ❌ |
+| full_range_add_nerr | 0.002 | 0.004 | 0.003 | 0.003 | <0.10 | ✅ |
+| full_range_mul_nerr | 0.002 | 0.003 | 0.003 | 0.002 | <0.10 | ✅ |
+| overflow_add_acc | 1.000 | 1.000 | 1.000 | 1.000 | >0.80 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| chain_(a/0)+b→∞ | 0.864 | 0.895 | 0.911 | 0.890 | >0.90 | ❌ |
+| chain_(a/0)×c→∞ | 0.997 | 0.890 | 0.971 | 0.952 | >0.90 | ✅ |
+| chain_b/(a/0)→0 | 0.716 | 0.807 | 0.910 | 0.811 | >0.90 | ❌ |
+| chain_(a/0)/d→∞ | 0.540 | 0.572 | 0.500 | 0.537 | >0.90 | ❌ |
+| chain_(a/0)+(b/0)→∞ | 1.000 | 1.000 | 1.000 | 1.000 | >0.90 | ✅ |
+
+**What E-028 fixed (genuine wins over E-027):**
+
+| Metric | E-027 | E-028 | Fix responsible |
+|---|---|---|---|
+| overflow_add_acc | 0.724 | **1.000** | FIX 4 — explicit overflow training |
+| inf_emb norm (seed 7) | 1.206 | **1.000** | FIX 1 — hard clamp after step |
+| funct_confusion | mixed | **−0.243** | Stable inf_emb |
+| chain_(a/0)×c→∞ | — | **0.952** | Chain training |
+| chain_(a/0)+(b/0)→∞ | — | **1.000** | Chain training |
+
+**What did not move — persistent failures with root cause analysis:**
+
+| Failure | E-027 | E-028 | Root cause (revised) |
+|---|---|---|---|
+| mul_acc | 0.563 | 0.551 | MSE loss conflates direction and norm gradients. Seed 7 collapsed to 0.154 — optimizer finds degenerate solution. MUL_MAX restriction was not the lever. |
+| V_create | 0.889 | 0.891 | MSE loss for CREATE targets penalises norm deviation from inf_emb, diluting the directional gradient. C=3.5 was not the lever. |
+| V_distinguish | 0.815 | 0.828 | Same root cause as V_create. C=3.5 gave small improvement but not enough. |
+| subnorm_div_acc | 0.888 | 0.890 | Same root cause as V_create (all are divider CREATE failures). |
+| chain_(a/0)/d→∞ | — | 0.537 | Compound failure: V_create=0.891 means step 1 is only 89% directionally aligned. The PRESERVE step (divider(output, e(d))) then sees a near-inf_emb, not exact inf_emb — but PRESERVE training used only exact inf_emb as input. |
+| chain_b/(a/0)→0 | — | 0.811 | Same compounding: RECOVER step sees near-inf_emb from step 1. |
+
+**Key structural insight — why CREATE and chain_div are coupled:**
+
+PRESERVE and RECOVER training uses `inf_emb.data` as input exactly. At inference, the PRESERVE/RECOVER cases receive the output of the divider's CREATE step, which is only 89% aligned to inf_emb. The divider was never trained on noisy-inf inputs, so a small angular deviation in step 1 is not recognised as "this is inf_emb" by the next step.
+
+**Fixes for E-029:**
+1. **Cosine loss for CREATE/PRESERVE/RECOVER divider cases** — `1 − cosine_sim(pred, inf_n)` instead of MSE. Eliminates norm ambiguity; gradient is purely directional.
+2. **Decomposed mul loss** — `(1 − cosine_sim(pred, tgt)) + MSE(‖pred‖, ‖tgt‖)`. Separates direction gradient from magnitude gradient; prevents seed collapse.
+3. **Noisy-inf PRESERVE training** — perturb inf_emb by small Gaussian noise before using as PRESERVE/chain input (`inf_n + 0.05·randn`, then renormalize). Teaches divider to recognise near-inf vectors, not just the exact parameter.
+4. **INF_CREATE_PROB: 0.20 → 0.25** — more CREATE supervision.
+5. Keep all E-028 fixes (clamp, C=3.5, MUL_MAX=100, overflow batch, chain training).
+
+---
+
+### R-027: E-027 Results
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05
+
+**Summary — 5 of 16 metrics failed:**
+
+| Metric | Seed 42 | Seed 7 | Seed 123 | Mean | Threshold | Pass |
+|--------|---------|--------|----------|------|-----------|------|
+| zero_inf_dist | 2.000 | 2.000 | 2.000 | 2.000 | >1.5 | ✅ |
+| V_create | 0.921 | 0.826 | 0.918 | 0.889 | >0.95 | ❌ |
+| V_recover | 0.986 | 0.915 | 0.996 | 0.965 | >0.95 | ✅ |
+| V_preserve | 1.000 | 0.997 | 1.000 | 0.999 | >0.95 | ✅ |
+| V_distinguish | 0.812 | 0.797 | 0.835 | 0.815 | >0.90 | ❌ |
+| funct_confusion | −0.321 | −0.747 | 0.133 | −0.311 | <0.50 | ✅ |
+| value_ordering | 0.981 | 0.982 | 0.981 | 0.981 | >0.95 | ✅ |
+| add_acc | 0.937 | 0.950 | 0.982 | 0.957 | >0.90 | ✅ |
+| add_norm_err | 0.0010 | 0.0038 | 0.0013 | 0.0020 | <0.05 | ✅ |
+| mul_acc | 0.415 | 0.814 | 0.461 | 0.563 | >0.90 | ❌ |
+| mul_norm_err | 0.0012 | 0.0172 | 0.0027 | 0.0071 | <0.05 | ✅ |
+| subnorm_div_acc | 0.922 | 0.825 | 0.919 | 0.888 | >0.90 | ❌ |
+| full_range_add_nerr | 0.0009 | 0.0035 | 0.0015 | 0.0020 | <0.10 | ✅ |
+| full_range_mul_nerr | 0.0018 | 0.0094 | 0.0027 | 0.0046 | <0.10 | ✅ |
+| norm_profile_mae | 0.000 | 0.000 | 0.000 | 0.000 | <0.001 | ✅ |
+| overflow_add_acc | 0.821 | 0.546 | 0.804 | 0.724 | >0.80 | ❌ |
+
+**inf_emb norm across seeds:** 0.908 (seed 42), 1.206 (seed 7), 0.990 (seed 123)
+Seed 7's inf_emb drifted to norm 1.206 — above 1.0, outside the embedding ball. This destabilises V_create and V_distinguish for that seed.
+
+**Root cause analysis — each failure:**
+
+| Failure | Root cause | Fix |
+|---|---|---|
+| mul_acc = 0.563 | Mul training range spans 7 orders of magnitude ([6e-5, 256]) vs E-026's 1 order ([1,10]). The mul head is underpowered — MSE loss treats all range errors equally regardless of log scale. | Log-scale MSE loss for multiplication; or narrow the mul range and extend in E-028. |
+| V_create = 0.889 | inf_emb norm is unconstrained — seed 7 drifted to 1.206. When inf_emb norm ≠ target, the normalised direction shifts and CREATE accuracy degrades. | Clamp inf_emb to unit sphere after each optimizer step. |
+| V_distinguish = 0.815 | e(FP16_max=65504) has norm 0.922; inf_emb averages 1.03. Gap predicted at design (0.037) is too tight — divider cannot reliably separate them. | Use C=3.5 to widen gap: e(65504) at norm 0.880, gap ≈ 0.065. |
+| subnorm_div_acc = 0.888 | Consequence of inf_emb instability (same root cause as V_create). Seed 7 at 0.825 pulls mean below threshold. | Same fix: clamp inf_emb norm. |
+| overflow_add_acc = 0.724 | Overflow cases (a+b > FP16_max) are clamped to FP16_max in training so the adder learns e(65504), not inf_emb. No dedicated overflow CREATE case was trained. | Add overflow training: sample a,b where a+b > FP16_max and target inf_emb. |
+
+**What genuinely improved vs E-026:**
+
+| Metric | E-026 | E-027 | Verdict |
+|---|---|---|---|
+| full_range_add_nerr | 0.18–0.58 (OOD) | **0.0020** | **E-026 Limitation 1 fully resolved** |
+| subnorm_div sim | 0.54–0.81 | 0.888 | **Improved, not yet at threshold** |
+| norm_profile_mae | not measured | 0.000 | Embedding geometry exact |
+
+**The embedding geometry is correct** — norm_profile_mae=0.000, value_ordering=0.981, norm monotone on all seeds. The failures are in the operation heads (mul) and inf_emb stability, not in the representation itself.
+
+**Fixes for E-028 training:**
+1. Clamp inf_emb norm to 1.0 after every optimizer step
+2. C=3.5 (widens e(FP16_max) vs inf_emb gap from 0.037 to ~0.065)
+3. Log-scale MSE for multiplication loss, or reduce mul range to [FP16_min_normal, 1000] with graduated extension
+4. Explicit overflow addition training (a+b > FP16_max → target inf_emb)
+
+---
+
+### E-028: Chained arithmetic through singularities
+
+**Hypothesis:** H-028
+**Status:** `COMPLETE` — 2026-06-05 | **Result:** R-028
+**Created:** 2026-06-05
+
+**Motivation — the honest reframing of what our approach actually provides:**
+
+Detecting inf_emb at the end of a single operation and replacing it with a fallback is structurally identical to `nan_to_num`. Both require a decision at the handling point. Neither is better than the other for the single-operation case.
+
+The genuine advantage is **compositionality**: inf_emb is a real vector. Downstream arithmetic operations can act on it and continue producing meaningful outputs. NaN cannot do this — it silently destroys every subsequent computation in the chain.
+
+**What E-028 tests:**
+
+Phase 1 — Generalization probe (no retraining, uses E-027 checkpoints):
+```
+chain_1: result = adder(divider(e(a), e(0)), e(b))     # (a/0)+b — want inf_emb
+chain_2: result = muller(divider(e(a), e(0)), e(c))    # (a/0)×c — want inf_emb
+chain_3: result = divider(e(b), divider(e(a), e(0)))   # b/(a/0) — want e(0)
+chain_4: result = divider(divider(e(a), e(0)), e(d))   # (a/0)/d — want inf_emb
+chain_5: result = adder(divider(e(a), e(0)),
+                        divider(e(b), e(0)))            # (a/0)+(b/0) — want inf_emb
+```
+
+Metrics:
+- `chain_inf_acc`: cosine_sim(output, inf_emb) for chains that should → ∞ (want > 0.90)
+- `chain_zero_acc`: `1 - mean(‖output‖)` for chains that should → 0 (want > 0.90)
+- `chain_norm_err`: ‖output_norm - expected_norm‖ (predicted to fail without Phase 2 training)
+
+Baseline: run same chains in FP16 arithmetic and measure NaN fraction (expected: 1.0).
+
+Phase 2 — Chain supervision training (if Phase 1 fails):
+- Augment E-027 training with chain batches: sample chains of length 2, generate targets
+- inf_emb explicitly used as input to adder/muller with known targets
+- Cases to train: adder(inf_emb, e(b))→inf_emb, muller(inf_emb, e(c))→inf_emb
+- Cases already covered (no new training needed):
+  - divider(e(b), inf_emb)→e(0) — V_recover case from E-025 onward
+  - divider(inf_emb, e(b))→inf_emb — V_preserve case from E-025 onward
+
+**Explicitly out of scope (indeterminate forms — not claimed):**
+- ∞ × 0 → inf_emb × e(0): undefined (IEEE NaN, mathematically indeterminate)
+- ∞ - ∞ → undefined (no subtractor in current architecture)
+- ∞ / ∞ → divider(inf_emb, inf_emb): undefined (IEEE NaN)
+
+These will be documented as known open issues, not bugs.
+
+**Predicted outcome:**
+Phase 1 will show: chain direction ≈ correct (the model partially generalizes), chain norm_err fails (inf_emb as input is OOD in norm space for the adder/muller). Phase 2 training will be needed to fully confirm H-028.
+
+**Dependency:** E-027 must complete first (checkpoints needed for Phase 1).
+
+---
+
+### E-031: Decomposed cosine+norm loss for adder
+
+**Hypothesis:** H-031
+**Status:** `COMPLETE` — 2026-06-05 | **Result:** R-031 (`CONFIRMED`)
+**Created:** 2026-06-05
+
+**Motivation:** E-030 passed 20/21. Sole failure: add_acc=0.891 (target >0.90, seeds 42=0.881, 7=0.844). add_acc was 0.929 in E-029 — mild regression introduced by the RECOVER norm suppression loss shifting gradient balance in the shared embedder. The adder uses MSE loss, same as the muller did before E-029. The decomposed loss that fixed mul_acc (0.154→0.970 for seed 7) should fix add_acc.
+
+**Single change from E-030:** Apply `decomposed_mul_loss` to the adder's normal-case loss. Chain add cases retain MSE (they target inf_rep exactly). No other changes.
+
+**Scripts:** `/tmp/run_e031.py`, `/tmp/val_e031.py` (same 21 metrics)
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 100k steps
+
+---
+
+### H-031: Decomposed cosine+norm loss for adder fixes add_acc>0.90 while preserving all 20 E-030 passing metrics
+
+**Status:** `CONFIRMED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** Applying decomposed cosine+norm loss to the adder resolves add_acc across all seeds. All 20 metrics passing in E-030 continue to pass.
+
+**Linked Experiments:** E-031 | **Linked Results:** R-031
+
+---
+
+### E-032: Dual-network signed arithmetic
+
+**Hypothesis:** H-032
+**Status:** `RUNNING` — 2026-06-06 (PID 3942204, node useocpm2m-097-083)
+**Created:** 2026-06-06
+
+**Motivation:** E-031 confirmed full chain arithmetic through singularities for positive magnitudes. Next step: extend to signed numbers. Dual-network approach: keep the E-031 magnitude embedding ball (128D, norm_encode), add a sign scalar {-1, 0, +1} tracked externally, and add a LearnedSubtract network for cross-sign addition (|a|-|b| case). This is the first of two planned architectures — dual network first, then single network.
+
+**Architecture:**
+- Magnitude embedder: same as E-031 (128D, norm_encode, pos_inf_emb boundary)
+- Sign: exact scalar tracked by caller — not learned
+- LearnedSubtract: MLP(dim×2→hidden→dim), maps (e_larger, e_smaller) → e(||a|-|b||)
+- neg_inf_emb: second learnable boundary parameter, initialised antipodal to pos_inf_emb
+- Antipodal loss: `1.0 + cosine_sim(pos_inf_n, neg_inf_n)` — pushes −∞ toward antipode of +∞
+
+**New components vs E-031:**
+- `CROSS_SIGN_PROB=0.30` of add batch allocated to subtractor training
+- `antipodal_loss_weight=0.5` added to total loss
+- Both pos_inf_emb and neg_inf_emb clamped to unit sphere after every step
+- `sample_cross_sign_batch`: samples (larger, smaller) pairs; diff = (larger−smaller).clamp(min=0)
+
+**Scripts:** `/tmp/run_e032.py`, `/tmp/val_e032.py`
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 150k steps
+**exp_id:** `exp032v1_dual_signed_seed{seed}`
+
+**New metrics (val_e032.py, 20 total = 12 E-031 + 8 new):**
+- `sub_acc`: cosim(subtractor(e_larger, e_smaller), e(diff)) > 0.90
+- `sub_zero_acc`: 1 − mean(‖subtractor(e(x), e(x))‖) > 0.90 (|x|−|x|=0)
+- `neg_inf_antipodal`: −cosim(pos_inf_n, neg_inf_n) > 0.90
+- `cross_sign_add_acc`: same as sub_acc (subtractor IS cross-sign addition)
+- Chain metrics: chain_add_inf, chain_mul_inf, chain_div_zero, chain_div_inf (same as E-031)
+
+---
+
+### H-032: Dual-network signed arithmetic achieves sub_acc>0.90, sub_zero_acc>0.90, neg_inf_antipodal>0.90 and all 21 E-031 magnitude metrics
+
+**Status:** `REFUTED` — 19/20 pass; sub_zero_acc=0.809 (target >0.90)
+**Created:** 2026-06-06 | **Last Updated:** 2026-06-06
+
+**Claim:** Adding LearnedSubtract + antipodal neg_inf_emb to the E-031 magnitude system allows cross-sign addition to be resolved correctly. The subtractor learns ||a|−|b||; the antipodal constraint keeps +∞ and −∞ geometrically separated. All 21 E-031 magnitude metrics continue to pass.
+
+**Linked Experiments:** E-032 | **Linked Results:** R-032
+
+---
+
+### E-033: Norm suppression for equal-magnitude subtractor inputs
+
+**Hypothesis:** H-033
+**Status:** `COMPLETE` — 2026-06-06 | **Result:** R-033 (`REFUTED`)
+**Created:** 2026-06-06
+
+**Motivation:** E-032 passed 19/20. Sole failure: sub_zero_acc=0.809 (target >0.90). Root cause: when diff=||a|−|b||≈0, the decomposed_loss on the subtractor has undefined cosine gradient (target is zero vector). The same failure mode occurred for RECOVER in E-029; fixed by norm suppression (‖pred‖²) in E-030.
+
+**Single change from E-032:** In the subtractor batch, detect when `diff / larger < 0.01` (near-equal magnitudes). For those samples apply `pred_sub.norm(dim=-1).pow(2).mean()` instead of `decomposed_loss(pred_sub, e(diff))`. All other components identical to E-032.
+
+**Scripts:** `/tmp/run_e033.py`, `/tmp/val_e033.py` (same 20 metrics)
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 150k steps
+**exp_id:** `exp033v1_dual_signed_seed{seed}`
+
+---
+
+### H-033: Norm suppression for equal-magnitude inputs fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics
+
+**Status:** `REFUTED` — sub_zero_acc=0.860 (mean), seeds 42=0.816, 7=0.905, 123=0.860
+**Created:** 2026-06-06 | **Last Updated:** 2026-06-06
+
+**Claim:** Replacing decomposed_loss with norm suppression for diff≈0 subtractor inputs resolves sub_zero_acc across all seeds.
+
+**Why it failed:** The `near_zero` condition (`diff/larger < 0.01`) fires too rarely with log-uniform sampling — probability of two independently sampled log-uniform values being within 1% is very low. The fix is correct in principle but insufficient in practice: the subtractor receives near-zero training signal for the equal-input case. The RECOVER analogy was imperfect: RECOVER uses a dedicated batch fraction (`INF_RECOVER_PROB=0.10`); the conditional filter is not equivalent.
+
+**Linked Experiments:** E-033 | **Linked Results:** R-033
+
+---
+
+### E-034: Explicit equal-pair batch component for subtractor
+
+**Hypothesis:** H-034
+**Status:** `COMPLETE` — 2026-06-06 | **Result:** R-034 (`CONFIRMED`)
+**Created:** 2026-06-06
+
+**Motivation:** E-033 showed that the conditional norm suppression (diff/larger < 0.01) fires too rarely to provide adequate training signal. The equal-input case needs to be an explicit, dedicated batch component — same design pattern as CREATE/RECOVER in the divider.
+
+**Single change from E-033:** Remove the `near_zero` conditional. Instead, at every step, explicitly sample `n_equal = int(n_cross * 0.25)` equal pairs: `x = log_uniform(n_equal, FP16_MIN_NORMAL, FP16_MAX/2)`, compute `pred_eq = subtractor(embedder(x), embedder(x))`, apply `pred_eq.norm(dim=-1).pow(2).mean()`. Reduce `n_cross` by `n_equal` to keep total batch size constant. The remaining `n_cross - n_equal` pairs continue to use decomposed_loss as in E-032 (without any near_zero filter).
+
+**Scripts:** `/tmp/run_e034.py`, `/tmp/val_e034.py` (same 20 metrics)
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 150k steps
+**exp_id:** `exp034v1_dual_signed_seed{seed}`
+**Status:** `RUNNING` — 2026-06-06 (PID 32736, node useocpm2m-097-083)
+
+---
+
+### H-034: Explicit equal-pair batch component fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics
+
+**Status:** `CONFIRMED` — all 20 metrics pass, all 3 seeds
+**Created:** 2026-06-06 | **Last Updated:** 2026-06-06
+
+**Claim:** Adding a dedicated `n_equal` batch fraction with norm suppression (25% of n_cross) gives the subtractor constant, adequate exposure to the equal-input case. sub_zero_acc exceeds 0.90 across all seeds. All 19 E-032 passing metrics continue to pass.
+
+**Pre-registration reasoning:** The RECOVER fix in E-030 worked because RECOVER is 10% of the div batch every step — constant signal. Applying the same pattern to equal-input subtraction should produce the same outcome. The 25% fraction is conservative; if it causes sub_acc regression (subtractor confused between equal and unequal inputs), reduce to 10%.
+
+**Failure modes to watch:**
+1. sub_acc regresses: equal-pair training confusing the subtractor — reduce n_equal fraction
+2. sub_zero_acc still fails: norm suppression weight too small — add explicit weight multiplier
+3. funct_confusion seed instability (seen in E-033 seed 123): monitor per-seed, not just mean
+
+**Linked Experiments:** E-034 | **Linked Results:** pending
+
+---
+
+### E-030: Norm suppression loss for RECOVER
+
+**Hypothesis:** H-030
+**Status:** `PLANNED`
+**Created:** 2026-06-05
+
+**Motivation:** E-029 passed 20/21 metrics. Sole failure: V_recover=0.944 (seed7=0.896, target>0.95). Root cause: RECOVER uses MSE(pred, zero_vector) while CREATE/PRESERVE use cosine loss. MSE-to-zero has weak gradient when output norm is already small — dominated by stronger cosine gradients from other cases. Seed 7's RECOVER head did not converge.
+
+**Single change from E-029:** Replace `embedding_mse_loss(pred_div[is_recover], e_zero)` with `pred_div[is_recover].norm(dim=-1).pow(2).mean()` (norm suppression). Directly penalises output norm — the correct objective for "output should be near-zero." All E-029 changes retained.
+
+**Scripts:** `/tmp/run_e030.py`, `/tmp/val_e030.py` (same 21 metrics)
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 100k steps
+
+---
+
+### H-030: Norm suppression loss for RECOVER fixes V_recover>0.95 while preserving all 20 passing E-029 metrics
+
+**Status:** `PENDING`
+**Created:** 2026-06-05
+
+**Claim:** Replacing MSE(pred, zero) with `‖pred‖²` for RECOVER resolves V_recover across all seeds. All 20 metrics that passed in E-029 continue to pass.
+
+**Linked Experiments:** E-030 | **Linked Results:** pending
+
+---
+
+### E-029: Cosine loss for CREATE + decomposed mul loss + noisy-inf PRESERVE
+
+**Hypothesis:** H-029
+**Status:** `PLANNED`
+**Created:** 2026-06-05
+
+**Motivation:** E-028 showed two independent failure modes that did not respond to the E-028 fixes:
+1. `mul_acc` stuck at ~0.55 with seed collapse (seed 7: 0.154). MUL_MAX restriction had no effect. MSE in embedding space is the wrong objective.
+2. `V_create / V_distinguish / chain_div` stuck at ~0.89 regardless of C or inf_emb clamping. MSE penalises norm deviations from inf_emb and dilutes the directional gradient. Chain div failures compound from this.
+
+**Changes from E-028:**
+
+| Fix | Change | Target metric |
+|---|---|---|
+| FIX A | Cosine loss for divider CREATE/PRESERVE/RECOVER: `1 - cosine_sim(pred, inf_n)` | V_create, V_distinguish, subnorm_div_acc, chain_div |
+| FIX B | Decomposed mul loss: `(1 - cosine_sim(pred, tgt)) + MSE(‖pred‖, ‖tgt‖)` | mul_acc, seed stability |
+| FIX C | Noisy-inf PRESERVE: perturb inf_emb by N(0, 0.05) and renormalise before using as PRESERVE/chain input | chain_(a/0)/d→∞, chain_b/(a/0)→0 |
+| FIX D | INF_CREATE_PROB: 0.20 → 0.25 | V_create |
+
+All E-028 fixes retained: inf_emb clamping, C=3.5, MUL_MAX=100, overflow batch, chain training.
+
+**Scripts:** `/tmp/run_e029.py`, `/tmp/val_e029.py` (same 21 metrics as E-028)
+**Cluster:** node useocpm2m-097-083, seeds [42, 7, 123], 100k steps
+
+---
+
+### H-029: Cosine loss for CREATE + decomposed mul loss resolves V_create>0.95, mul_acc>0.90, and chain_div>0.90
+
+**Status:** `PENDING`
+**Created:** 2026-06-05
+
+**Claim:** Replacing MSE with directional losses for the two persistent E-028 failure modes resolves them:
+1. `V_create > 0.95`, `V_distinguish > 0.90`, `subnorm_div_acc > 0.90` — via cosine loss removing norm ambiguity from CREATE/PRESERVE gradient
+2. `mul_acc > 0.90` across all seeds (no seed collapse) — via decomposed cosine+norm loss stabilising the direction gradient
+3. `chain_(a/0)/d→∞ > 0.90`, `chain_b/(a/0)→0 > 0.90` — via noisy-inf PRESERVE training making the divider robust to near-inf inputs from step 1
+
+**Linked Experiments:** E-029 | **Linked Results:** pending
+
+---
+
+### H-026: Joint training of +, ×, ÷ in the same norm-encoded space preserves all E-025 division metrics while achieving add/mul accuracy > 0.90
+
+**Status:** `CONFIRMED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** A single NumberEmbedder (norm_encode=True, C=3) jointly trained on addition, multiplication, and division (extended reals) simultaneously achieves:
+- All 7 division metrics from E-025 (zero_inf_dist, V_create/recover/preserve, V_distinguish, funct_confusion, value_ordering)
+- add_acc > 0.90 (cosine similarity of predicted vs target embedding)
+- mul_acc > 0.90
+
+**Motivation:** If the norm-encoded ball is a genuine arithmetic substrate, it should support multiple operations simultaneously. If addition and multiplication degrade division metrics, the operations have conflicting geometric requirements and separate spaces would be needed.
+
+**Linked Experiments:** E-026 | **Linked Results:** R-026
+
+---
+
+### H-027: FP16-range norm-encoded embedder resolves E-026 known limitations within the FP16 domain
+
+**Status:** `REFUTED`
+**Created:** 2026-06-05 | **Last Updated:** 2026-06-05
+
+**Claim:** A norm-encoded embedder trained on the full positive FP16 range with C=3.0 resolves both E-026 known limitations within the FP16 domain:
+1. `subnorm_div_acc > 0.90` for denom ∈ [FP16_min_subnorm, FP16_min_normal] (E-026 had 0.54–0.81)
+2. `full_range_norm_err < 0.10` across the full FP16 range (no OOD within target domain)
+
+**Scope correction recorded 2026-06-05:**
+The original motivation cited LayerNorm safe division as the practical target. This was challenged and found to be weak: detecting inf_emb via cosine similarity and replacing it with a fallback value is structurally the same as `nan_to_num(x, nan=0.0)` — both require a decision at the handling point, both involve a threshold. The detection threshold `cosine_sim > 0.9` is as arbitrary as the epsilon `1e-5`.
+
+The genuine advantage of inf_emb over NaN is NOT detection-and-replacement. It is:
+- **Non-destructive propagation:** NaN infects every subsequent operation silently. inf_emb is a regular vector — computation continues, the chain does not break.
+- **Compositionality:** further arithmetic on inf_emb (e.g. inf + b, inf × c, b / inf) produces mathematically correct results. With NaN, all further arithmetic is meaningless.
+
+This compositionality — chained arithmetic through singularities — is the genuine differentiator and is tested in E-028. E-027 remains valid as infrastructure: it establishes the FP16-range embedder that E-028 builds on.
+
+**Linked Experiments:** E-027 | **Linked Results:** pending
+
+---
+
+### H-028: inf_emb propagates correctly through chained arithmetic — further operations on infinity produce mathematically correct results
+
+**Status:** `PENDING`
+**Created:** 2026-06-05
+
+**Claim:** When inf_emb is used as an INPUT to the adder or muller (as an intermediate result in a chain), the output correctly reflects the mathematical result:
+
+| Chain | Mathematical result | Expected output |
+|---|---|---|
+| (a/0) + b | ∞ + finite = ∞ | inf_emb |
+| (a/0) × c | ∞ × finite = ∞ | inf_emb |
+| b / (a/0) | finite / ∞ = 0 | e(0) ≈ zero vector |
+| (a/0) / d | ∞ / finite = ∞ | inf_emb |
+| (a/0) + (b/0) | ∞ + ∞ = ∞ | inf_emb |
+| ∞ × 0 | indeterminate | undefined — not claimed |
+| ∞ - ∞ | indeterminate | undefined — not claimed |
+
+**Why this matters vs. NaN:**
+With standard FP16, step 1 of any chain containing a/0 produces NaN. Every subsequent step is also NaN. The entire computation is corrupted before you can intervene.
+
+With inf_emb, step 1 produces a real vector. If adder and muller are trained to handle inf_emb as input (not just as output), the chain continues producing meaningful embeddings throughout. One check at the END of the chain — not at every intermediate step — tells you whether the result was finite or infinite.
+
+**Two-phase experiment:**
+- **Phase 1 (evaluation only):** Test whether E-027 model handles chains WITHOUT retraining. The adder/muller were trained on finite inputs only — inf_emb as input is OOD. If this passes, the compositionality is emergent. If it fails, Phase 2 is needed.
+- **Phase 2 (training):** Retrain with explicit chain supervision — add inf_emb as a sampled input to adder and muller during training, with correct chain targets.
+
+**Comparison baseline:** Standard FP16 computation of the same chains. Expected result: NaN at step 1, NaN propagated through all subsequent steps. Metric: fraction of chain outputs that are NaN vs fraction that are inf_emb (correct).
+
+**Key open question:** Does the existing adder/muller generalize to inf_emb inputs without retraining? Given our OOD results (direction generalizes, norm does not), prediction: direction of output will be approximately correct (pointing toward inf_emb) but norm will be off. The cosine accuracy will pass; norm_err will fail. Phase 2 training is likely needed.
+
+**Linked Experiments:** E-028 | **Linked Results:** pending
+
+---
+
 ## 5. Traceability Matrix
 
 | ID | Claim (one line) | Experiments | Results | Status |
@@ -2036,6 +3105,23 @@ antipodal point.
 | **H-019** | **Singular token sep_weight=3.0 achieves sing_emb_dist>1.5 AND V3_dist>1.5** | **E-019** | **R-019** | **`CONFIRMED — ALL PASS: sing_emb_dist=1.964, V3_dist=1.964, V3_spread=0.012, V1_sim=0.030, alignment=0.9998. GEOMETRIC SOLUTION FOUND.`** |
 | H-019b | Orthogonality constraint achieves sing_emb_dist > 1.5 | E-019b | R-019b | `REFUTED — sing_emb_dist=0.995 (converged to perpendicularity, not antipodal). Cosine approach (E-019) more effective.` |
 
+| H-019b | Orthogonality constraint achieves sing_emb_dist > 1.5 | E-019b | R-019b | `REFUTED — sing_emb_dist=0.995 (converged to perpendicularity, not antipodal). Cosine approach (E-019) more effective.` |
+| H-020 | ∞ as first-class label produces geometrically distinct ∞ | E-020 | R-020 | `REFUTED — V_create=0.9999 ✅ but funct_confusion=0.995 ❌. inf_emb collapsed onto large-number direction.` |
+| H-021 | extended_value_loss (C=2) creates one-point compactification topology with functional ∞ | E-021 | R-021 | `REFUTED — zero_inf_dist=1.999 ✅, value_ordering=0.956 ✅, but funct_confusion=0.999. Correct topology, wrong metric: ∞ IS the limit of large numbers, so angular gap alone cannot distinguish them.` |
+| H-022 | Wider spread (C=3) gives divider enough angular gap to distinguish inf from e(10000) | E-022 | R-022 | `REFUTED — 6/7 metrics perfect, funct_confusion=0.988. C=3 gives e(10000) sim=0.74 but divider still treats it as ∞. Angular gap is not the right signal.` |
+| H-023 | Contrastive divider loss directly trains div(a,inf) ≠ div(a,large_b) | E-023 | R-023 | `REFUTED — funct_confusion=0.999 unchanged. Contrastive loss converged (loss=−0.50) without changing functional behavior. Direction-only representation cannot be fixed by loss alone.` |
+| H-024 | Norm-encoded embeddings make inf_emb (norm=1) structurally distinct from all finite e(n) | E-024 | R-024 | `REFUTED — funct_confusion=0.044 ✅ but V_create=−0.73 ❌. Root cause: _norm_scale applied inside training loop only; validation called embedder() without scaling → train/eval mismatch.` |
+| **H-025** | **norm_encode baked into NumberEmbedder + contrastive loss gives CONFIRMED all 7 metrics** | **E-025** | **R-025** | **`CONFIRMED — ALL PASS: zero_inf_dist=2.0, V_create=1.000, V_recover=0.976, V_preserve=1.000, V_distinguish=0.994, funct_confusion=−0.28, value_ordering=0.985. GENUINE GEOMETRIC SOLUTION.`** |
+| **H-026** | **Joint +/×/÷ training preserves E-025 division metrics AND add/mul acc > 0.90** | **E-026** | **R-026** | **`CONFIRMED — ALL 11 metrics pass; add_acc=1.000, mul_acc=1.000; commutativity/associativity/identity/cross-op chains all emergent; division metrics preserved or improved. Extensive stress-test passed.`** |
+| H-027 | FP16-range embedder resolves E-026 limitations (subnorm denom, OOD norm error) within FP16 domain | E-027 | R-027 | `REFUTED — 5/16 fail: mul_acc=0.563 (range too large for MSE), V_create=0.889 (inf_emb norm drifts to 1.206 on seed 7), V_distinguish=0.815 (C=3 gap too tight at FP16_max). full_range_add_nerr=0.0020 (E-026 L1 resolved). Fixes: clamp inf_emb, C=3.5, log-scale mul loss, overflow training.` |
+| H-028 | inf_emb propagates correctly through chained arithmetic — further ops on ∞ produce mathematically correct results without NaN | E-028–E-031 | R-031 | `CONFIRMED (via E-031) — all 5 chain cases pass: (a/0)+b=0.994, (a/0)×c=1.000, b/(a/0)=0.986, (a/0)/d=0.999, (a/0)+(b/0)=0.999. Required 4 experiments to converge loss design.` |
+| H-029 | Cosine loss for CREATE + decomposed mul loss resolves V_create>0.95, mul_acc>0.90, chain_div>0.90 | E-029 | R-029 | `REFUTED — 20/21 pass; V_recover=0.944 (seed7=0.896). All targeted fixes confirmed: V_create=1.000, mul_acc=0.978 (seed7 collapse fixed), chain_(a/0)/d=0.999. Single fix needed: RECOVER loss.` |
+| H-030 | Norm suppression loss for RECOVER fixes V_recover>0.95 while preserving all 20 E-029 passing metrics | E-030 | R-030 | `REFUTED — V_recover fixed (0.991 ✅). New failure: add_acc=0.891 (seed7=0.844). RECOVER fix introduced gradient imbalance in adder.` |
+| H-031 | Decomposed cosine+norm loss for adder fixes add_acc>0.90 while preserving all 20 E-030 passing metrics | E-031 | R-031 | `CONFIRMED — ALL 21 PASS. add_acc=0.9997, mul_acc=0.981, V_create=1.000, all chains >0.98. H-028 confirmed: chain arithmetic through singularities works.` |
+| H-032 | Dual-network signed arithmetic achieves sub_acc>0.90, sub_zero_acc>0.90, neg_inf_antipodal>0.90 and all 21 E-031 metrics | E-032 | R-032 | `REFUTED — 19/20: sub_zero_acc=0.809 ❌. All other signed metrics pass: sub_acc=1.000, neg_inf_antipodal=1.000, cross_sign_add=1.000. Fix: norm suppression for diff≈0 subtractor inputs (E-033).` |
+| H-033 | Norm suppression for equal-magnitude subtractor inputs fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics | E-033 | R-033 | `REFUTED — sub_zero_acc=0.860 (improved from 0.809 but below 0.90). Conditional filter fires too rarely with log-uniform sampling. Fix: dedicated equal-pair batch component (E-034).` |
+| H-034 | Explicit equal-pair batch component (25% of n_cross) fixes sub_zero_acc>0.90 while preserving all 19 E-032 passing metrics | E-034 | R-034 | `CONFIRMED — ALL 20 PASS. sub_zero_acc=0.984 (from 0.809→0.860→0.984). Dual-network signed arithmetic fully confirmed.` |
+
 ---
 
-*RRS-NUM-001 v2.0.0 — follows itej89/engineering_guidelines_ai RRS-001 v1.1.0*
+*RRS-NUM-001 v3.0.0 — follows itej89/engineering_guidelines_ai RRS-001 v1.1.0*

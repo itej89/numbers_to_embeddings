@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="25" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e" text-anchor="middle">Vector Quantization — Snap to Nearest Codebook Entry</text>
+
+  <!-- === EMBEDDING SPACE BOUNDING BOX === -->
+  <rect x="50" y="55" width="400" height="225" rx="4" fill="#f5f5f5" stroke="#ccc" stroke-width="1.2"/>
+
+  <!-- === VORONOI CELLS === -->
+  <!-- Cell 1: top-left, blue -->
+  <polygon points="50,55 200,55 170,140 90,180 50,180" fill="#eaf4fb" stroke="#2471a3" stroke-width="1.5"/>
+  <!-- Cell 2: top-right, orange -->
+  <polygon points="200,55 450,55 450,160 290,150 170,140" fill="#fef9e7" stroke="#d35400" stroke-width="1.5"/>
+  <!-- Cell 3: middle, green -->
+  <polygon points="90,180 170,140 290,150 280,230 130,240" fill="#eafaf1" stroke="#1e8449" stroke-width="1.5"/>
+  <!-- Cell 4: right, purple -->
+  <polygon points="290,150 450,160 450,280 310,280 280,230" fill="#f5eef8" stroke="#7d3c98" stroke-width="1.5"/>
+  <!-- Cell 5: bottom-left, red -->
+  <polygon points="50,180 90,180 130,240 100,280 50,280" fill="#fdedec" stroke="#c0392b" stroke-width="1.5"/>
+
+  <!-- === DASHED ARROWS: data points to nearest centroid === -->
+  <!-- Define arrowhead markers -->
+  <defs>
+    <marker id="arr-grey" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#555" opacity="0.7"/>
+    </marker>
+  </defs>
+
+  <!-- P1=(100,80) → C1=(130,110) -->
+  <line x1="100" y1="80" x2="126" y2="107" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="100" cy="80" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- P2=(175,100) → C1=(130,110) -->
+  <line x1="175" y1="100" x2="134" y2="109" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="175" cy="100" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- P3=(370,75) → C2=(320,95) -->
+  <line x1="370" y1="75" x2="324" y2="93" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="370" cy="75" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- P4=(410,185) → C4=(380,215) -->
+  <line x1="410" y1="185" x2="383" y2="211" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="410" cy="185" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- P5=(240,230) → C3=(200,195) -->
+  <line x1="240" y1="230" x2="204" y2="198" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="240" cy="230" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- P6=(65,260) → C5=(72,235) -->
+  <line x1="65" y1="260" x2="71" y2="239" stroke="#555" stroke-width="1" stroke-dasharray="4,3" opacity="0.7" marker-end="url(#arr-grey)"/>
+  <circle cx="65" cy="260" r="4" fill="#888" stroke="white" stroke-width="1"/>
+
+  <!-- === CODEBOOK CENTROIDS === -->
+  <!-- C1=(130,110) blue -->
+  <circle cx="130" cy="110" r="8" fill="#2471a3" stroke="white" stroke-width="2"/>
+  <text x="141" y="108" font-family="monospace" font-size="10" font-weight="bold" fill="#2471a3">c₁</text>
+
+  <!-- C2=(320,95) orange -->
+  <circle cx="320" cy="95" r="8" fill="#d35400" stroke="white" stroke-width="2"/>
+  <text x="331" y="93" font-family="monospace" font-size="10" font-weight="bold" fill="#d35400">c₂</text>
+
+  <!-- C3=(200,195) green -->
+  <circle cx="200" cy="195" r="8" fill="#1e8449" stroke="white" stroke-width="2"/>
+  <text x="211" y="193" font-family="monospace" font-size="10" font-weight="bold" fill="#1e8449">c₃</text>
+
+  <!-- C4=(380,215) purple -->
+  <circle cx="380" cy="215" r="8" fill="#7d3c98" stroke="white" stroke-width="2"/>
+  <text x="391" y="213" font-family="monospace" font-size="10" font-weight="bold" fill="#7d3c98">c₄</text>
+
+  <!-- C5=(72,235) red -->
+  <circle cx="72" cy="235" r="8" fill="#c0392b" stroke="white" stroke-width="2"/>
+  <text x="83" y="233" font-family="monospace" font-size="10" font-weight="bold" fill="#c0392b">c₅</text>
+
+  <!-- argmin annotation -->
+  <text x="250" y="300" font-family="monospace" font-size="9" fill="#555" text-anchor="middle">z_q = c_{argmin ‖z − cₖ‖}</text>
+
+  <!-- Formula box at bottom -->
+  <rect x="30" y="315" width="440" height="35" rx="4" fill="#f0f0f4" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="329" font-family="monospace" font-size="8.5" fill="#1c2833" text-anchor="middle">z_q = codebook[argmin_k ‖z − eₖ‖]</text>
+  <text x="250" y="344" font-family="monospace" font-size="8.5" fill="#7f8c8d" text-anchor="middle">— gradient: straight-through estimator (VQ-VAE, DALL-E)</text>
+</svg>

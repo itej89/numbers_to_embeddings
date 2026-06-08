@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="25" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e" text-anchor="middle">Lie Groups — SO(3), SE(3): Rotation Manifold</text>
+
+  <!-- === LEFT FRAME A === -->
+  <!-- z-axis (perspective left-down) -->
+  <line x1="155" y1="185" x2="120" y2="210" stroke="#2471a3" stroke-width="2"/>
+  <polygon points="120,210 127,202 115,207" fill="#2471a3"/>
+  <text x="112" y="215" font-family="monospace" font-size="11" fill="#2471a3">z</text>
+
+  <!-- x-axis (right) -->
+  <line x1="155" y1="185" x2="215" y2="185" stroke="#c0392b" stroke-width="2"/>
+  <polygon points="215,185 205,181 205,189" fill="#c0392b"/>
+  <text x="220" y="189" font-family="monospace" font-size="11" fill="#c0392b">x</text>
+
+  <!-- y-axis (up) -->
+  <line x1="155" y1="185" x2="155" y2="125" stroke="#1e8449" stroke-width="2"/>
+  <polygon points="155,125 151,135 159,135" fill="#1e8449"/>
+  <text x="155" y="118" font-family="monospace" font-size="11" fill="#1e8449" text-anchor="middle">y</text>
+
+  <!-- Frame A label -->
+  <text x="155" y="250" font-family="monospace" font-size="10" fill="#7f8c8d" text-anchor="middle">Frame A</text>
+
+  <!-- Origin dot -->
+  <circle cx="155" cy="185" r="3" fill="#1c2833"/>
+
+  <!-- === CURVED ARROW BETWEEN FRAMES === -->
+  <path d="M 225,175 Q 255,155 285,175" fill="none" stroke="#1c2833" stroke-width="2"/>
+  <polygon points="285,175 276,170 278,179" fill="#1c2833"/>
+  <text x="255" y="150" font-family="monospace" font-size="13" font-weight="bold" fill="#1c2833" text-anchor="middle">R</text>
+
+  <!-- === RIGHT FRAME B (rotated ~30° around z) === -->
+  <!-- z'-axis -->
+  <line x1="360" y1="185" x2="325" y2="210" stroke="#2471a3" stroke-width="2"/>
+  <polygon points="325,210 332,202 320,207" fill="#2471a3"/>
+  <text x="317" y="215" font-family="monospace" font-size="11" fill="#2471a3">z'</text>
+
+  <!-- x'-axis (rotated 30°) -->
+  <line x1="360" y1="185" x2="415" y2="155" stroke="#c0392b" stroke-width="2"/>
+  <polygon points="415,155 404,156 409,164" fill="#c0392b"/>
+  <text x="420" y="152" font-family="monospace" font-size="11" fill="#c0392b">x'</text>
+
+  <!-- y'-axis (rotated 30°) -->
+  <line x1="360" y1="185" x2="330" y2="135" stroke="#1e8449" stroke-width="2"/>
+  <polygon points="330,135 335,146 327,144" fill="#1e8449"/>
+  <text x="322" y="128" font-family="monospace" font-size="11" fill="#1e8449">y'</text>
+
+  <!-- Frame B origin dot -->
+  <circle cx="360" cy="185" r="3" fill="#1c2833"/>
+
+  <!-- Frame B label -->
+  <text x="360" y="250" font-family="monospace" font-size="10" fill="#7f8c8d" text-anchor="middle">Frame B = R·A</text>
+
+  <!-- === ROTATION MATRIX (schematic) === -->
+  <!-- "R" label to the left -->
+  <text x="248" y="112" font-family="monospace" font-size="12" font-weight="bold" fill="#1c2833" text-anchor="end">R =</text>
+
+  <!-- Left bracket -->
+  <path d="M 254,88 L 250,88 L 250,148 L 254,148" fill="none" stroke="#1c2833" stroke-width="1.5"/>
+  <!-- Right bracket -->
+  <path d="M 328,88 L 332,88 L 332,148 L 328,148" fill="none" stroke="#1c2833" stroke-width="1.5"/>
+
+  <!-- 3x3 grid cells (top-left at 258,88, each 23x20) -->
+  <!-- Row 1 -->
+  <rect x="258" y="90" width="22" height="18" rx="1" fill="#ddeeff" stroke="#aac" stroke-width="0.5"/>
+  <text x="269" y="103" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₁₁</text>
+  <rect x="281" y="90" width="22" height="18" rx="1" fill="#f5f5f5" stroke="#aac" stroke-width="0.5"/>
+  <text x="292" y="103" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₁₂</text>
+  <rect x="304" y="90" width="22" height="18" rx="1" fill="#ddeeff" stroke="#aac" stroke-width="0.5"/>
+  <text x="315" y="103" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₁₃</text>
+
+  <!-- Row 2 -->
+  <rect x="258" y="110" width="22" height="18" rx="1" fill="#f5f5f5" stroke="#aac" stroke-width="0.5"/>
+  <text x="269" y="123" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₂₁</text>
+  <rect x="281" y="110" width="22" height="18" rx="1" fill="#ddeeff" stroke="#aac" stroke-width="0.5"/>
+  <text x="292" y="123" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₂₂</text>
+  <rect x="304" y="110" width="22" height="18" rx="1" fill="#f5f5f5" stroke="#aac" stroke-width="0.5"/>
+  <text x="315" y="123" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₂₃</text>
+
+  <!-- Row 3 -->
+  <rect x="258" y="130" width="22" height="18" rx="1" fill="#ddeeff" stroke="#aac" stroke-width="0.5"/>
+  <text x="269" y="143" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₃₁</text>
+  <rect x="281" y="130" width="22" height="18" rx="1" fill="#f5f5f5" stroke="#aac" stroke-width="0.5"/>
+  <text x="292" y="143" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₃₂</text>
+  <rect x="304" y="130" width="22" height="18" rx="1" fill="#ddeeff" stroke="#aac" stroke-width="0.5"/>
+  <text x="315" y="143" font-family="monospace" font-size="8" fill="#555" text-anchor="middle">r₃₃</text>
+
+  <!-- R^T R = I box -->
+  <rect x="240" y="155" width="102" height="20" rx="3" fill="white" stroke="#2471a3" stroke-width="1.2"/>
+  <text x="291" y="169" font-family="monospace" font-size="10" fill="#2471a3" text-anchor="middle">R^T R = I</text>
+
+  <!-- Annotations -->
+  <text x="250" y="272" font-family="monospace" font-size="9" font-style="italic" fill="#7f8c8d" text-anchor="middle">rotation group: only 3 degrees of freedom</text>
+  <text x="250" y="286" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">constraints: orthogonality + det(R) = 1</text>
+
+  <!-- Formula box at bottom -->
+  <rect x="30" y="305" width="440" height="40" rx="4" fill="#f0f0f4" stroke="#ddd" stroke-width="1"/>
+  <text x="250" y="321" font-family="monospace" font-size="9" fill="#1c2833" text-anchor="middle">R ∈ SO(3):  R^T R = I,  det(R) = 1</text>
+  <text x="250" y="337" font-family="monospace" font-size="9" fill="#7f8c8d" text-anchor="middle">— 3 DOF embedded in 9 parameters</text>
+</svg>

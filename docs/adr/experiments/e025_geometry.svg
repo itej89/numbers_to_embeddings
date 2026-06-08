@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" font-family="monospace">
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="268" y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#1a1a2e">E-025: Norm-Encoded Extended Reals  ℝ ∪ {∞}</text>
+  <text x="268" y="48" text-anchor="middle" font-size="10" fill="#666">magnitude → L2 norm · identity → direction · one-point compactification</text>
+
+  <!-- ── Ball ─────────────────────────────────────────────── -->
+
+  <!-- Subtle radial gradient fill for the ball interior -->
+  <defs>
+    <radialGradient id="ballGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#e8eeff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#d0d8f0" stop-opacity="1"/>
+    </radialGradient>
+    <marker id="arr-red"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#c0392b"/></marker>
+    <marker id="arr-blue"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#2471a3"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#1e8449"/></marker>
+  </defs>
+
+  <!-- Unit ball -->
+  <circle cx="270" cy="315" r="215" fill="url(#ballGrad)" stroke="#8899bb" stroke-width="1.8"/>
+
+  <!-- r=0.5 reference ring -->
+  <circle cx="270" cy="315" r="107" fill="none" stroke="#bbb" stroke-width="0.9" stroke-dasharray="5,4"/>
+  <text x="380" y="317" font-size="9" fill="#bbb">r=0.5</text>
+
+  <!-- inf_n direction guide line -->
+  <line x1="270" y1="315" x2="270" y2="108" stroke="#c0392b" stroke-width="1" stroke-dasharray="5,4" opacity="0.5"/>
+
+  <!-- ── Trajectory curve (e(n) as n grows) ─────────────── -->
+  <!-- Passes through e(1)→e(10)→e(100)→e(1000)→e(10000)→inf_emb -->
+  <path d="M 283 332 C 330 342, 380 320, 394 294 C 406 268, 412 248, 409 228 C 407 210, 403 194, 400 180 C 385 155, 335 125, 270 107"
+        fill="none" stroke="#9b59b6" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.55"/>
+
+  <!-- ── Embedding points ────────────────────────────────── -->
+
+  <!-- e(0) — zero vector at origin -->
+  <circle cx="270" cy="315" r="7" fill="#1c2833" stroke="white" stroke-width="1.8"/>
+  <text x="282" y="319" font-size="10" font-weight="bold" fill="#1c2833">e(0)  norm=0.000</text>
+
+  <!-- e(1) — norm=0.100, sim=-0.80  →  (283, 332) -->
+  <circle cx="283" cy="332" r="5" fill="#5dade2" stroke="white" stroke-width="1.5"/>
+  <text x="291" y="336" font-size="9" fill="#2e86c1">e(1)   0.100</text>
+
+  <!-- e(10) — norm=0.334, sim=-0.33  →  (338, 339) -->
+  <circle cx="338" cy="339" r="6" fill="#2471a3" stroke="white" stroke-width="1.5"/>
+  <text x="347" y="343" font-size="9" fill="#1a5276">e(10)  0.334</text>
+
+  <!-- e(100) — norm=0.584, sim=0.17  →  (394, 294) -->
+  <circle cx="394" cy="294" r="7" fill="#1a5276" stroke="white" stroke-width="1.5"/>
+  <text x="403" y="298" font-size="9" fill="#154360">e(100) 0.584</text>
+
+  <!-- e(1000) — norm=0.762, sim=0.53  →  (409, 228) -->
+  <circle cx="409" cy="228" r="8" fill="#7d3c98" stroke="white" stroke-width="1.5"/>
+  <text x="419" y="232" font-size="9" fill="#6c3483">e(1k)  0.762</text>
+
+  <!-- e(10000) — norm=0.870, sim=0.72  →  (400, 180) -->
+  <circle cx="400" cy="180" r="8" fill="#c0392b" stroke="white" stroke-width="1.5"/>
+  <text x="410" y="184" font-size="9" fill="#922b21">e(10k) 0.870</text>
+
+  <!-- inf_emb — norm=0.979, direction=top  →  (270, 107) -->
+  <circle cx="270" cy="107" r="11" fill="#e74c3c" stroke="white" stroke-width="2.5"/>
+  <text x="220" y="95" font-size="11" font-weight="bold" fill="#c0392b">inf_emb</text>
+  <text x="220" y="108" font-size="9" fill="#c0392b">norm=0.979</text>
+
+  <!-- "never reached" annotation near boundary -->
+  <text x="295" y="140" font-size="8" fill="#999" font-style="italic">e(n) → inf_emb</text>
+  <text x="295" y="151" font-size="8" fill="#999" font-style="italic">as n → ∞</text>
+  <text x="295" y="162" font-size="8" fill="#999" font-style="italic">(never equal)</text>
+
+  <!-- ── Operation arrows ───────────────────────────────── -->
+
+  <!-- CREATE: a÷e(0) → inf_emb  (from lower-left area toward top) -->
+  <path d="M 195 240 C 165 175, 200 125, 263 113"
+        fill="none" stroke="#c0392b" stroke-width="2"
+        marker-end="url(#arr-red)"/>
+  <text x="98"  y="196" font-size="9" fill="#c0392b" font-weight="bold">CREATE</text>
+  <text x="98"  y="208" font-size="9" fill="#c0392b">a ÷ e(0) → ∞</text>
+  <text x="98"  y="220" font-size="9" fill="#999">denom=zero vec</text>
+  <text x="98"  y="232" font-size="9" fill="#999">→ output=boundary</text>
+
+  <!-- RECOVER: a÷inf_emb → e(0)  (from top-left curving to center) -->
+  <path d="M 257 118 C 215 195, 225 265, 272 308"
+        fill="none" stroke="#2471a3" stroke-width="2"
+        marker-end="url(#arr-blue)"/>
+  <text x="98"  y="280" font-size="9" fill="#2471a3" font-weight="bold">RECOVER</text>
+  <text x="98"  y="292" font-size="9" fill="#2471a3">a ÷ inf → 0</text>
+  <text x="98"  y="304" font-size="9" fill="#999">denom=boundary</text>
+  <text x="98"  y="316" font-size="9" fill="#999">→ output=zero vec</text>
+
+  <!-- PRESERVE: inf÷b → inf_emb  (small arc at top staying near boundary) -->
+  <path d="M 281 98 C 330 72, 355 88, 330 108"
+        fill="none" stroke="#1e8449" stroke-width="2"
+        marker-end="url(#arr-green)"/>
+  <text x="338" y="80" font-size="9" fill="#1e8449" font-weight="bold">PRESERVE</text>
+  <text x="338" y="92" font-size="9" fill="#1e8449">∞ ÷ b → ∞</text>
+
+  <!-- Ball boundary annotation -->
+  <text x="78"  y="527" font-size="9" fill="#8899bb">◄── unit ball boundary (norm = 1.0) ──►</text>
+  <line x1="78" y1="532" x2="458" y2="532" stroke="#8899bb" stroke-width="1"/>
+  <line x1="78" y1="528" x2="78"  y2="532" stroke="#8899bb" stroke-width="1"/>
+  <line x1="458" y1="528" x2="458" y2="532" stroke="#8899bb" stroke-width="1"/>
+
+  <!-- ── Right panel ────────────────────────────────────── -->
+  <rect x="548" y="60" width="235" height="500" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+
+  <!-- Norm bars -->
+  <text x="560" y="83" font-size="11" font-weight="bold" fill="#1a1a2e">Norm profile</text>
+  <text x="560" y="96" font-size="8"  fill="#aaa">‹tanh(log₁₀(n+1) / 3.0)›</text>
+
+  <!-- bar scale: 120px = norm 1.0 -->
+  <!-- e(0) -->
+  <text x="560" y="114" font-size="10" fill="#1c2833">e(0)    </text>
+  <text x="622" y="114" font-size="10" fill="#aaa">▏0.000</text>
+
+  <!-- e(1)  bar=12px -->
+  <text x="560" y="130" font-size="10" fill="#2e86c1">e(1)    </text>
+  <rect x="621" y="121" width="12"  height="9" fill="#5dade2" rx="1"/>
+  <text x="636" y="130" font-size="10" fill="#aaa">0.100</text>
+
+  <!-- e(10) bar=40px -->
+  <text x="560" y="146" font-size="10" fill="#1a5276">e(10)   </text>
+  <rect x="621" y="137" width="40"  height="9" fill="#2471a3" rx="1"/>
+  <text x="664" y="146" font-size="10" fill="#aaa">0.334</text>
+
+  <!-- e(100) bar=70px -->
+  <text x="560" y="162" font-size="10" fill="#154360">e(100)  </text>
+  <rect x="621" y="153" width="70"  height="9" fill="#1a5276" rx="1"/>
+  <text x="694" y="162" font-size="10" fill="#aaa">0.584</text>
+
+  <!-- e(1000) bar=91px -->
+  <text x="560" y="178" font-size="10" fill="#6c3483">e(1000) </text>
+  <rect x="621" y="169" width="91"  height="9" fill="#7d3c98" rx="1"/>
+  <text x="715" y="178" font-size="10" fill="#aaa">0.762</text>
+
+  <!-- e(10k) bar=104px -->
+  <text x="560" y="194" font-size="10" fill="#922b21">e(10k)  </text>
+  <rect x="621" y="185" width="104" height="9" fill="#c0392b" rx="1"/>
+  <text x="728" y="194" font-size="10" fill="#aaa">0.870</text>
+
+  <!-- inf_emb bar=117px -->
+  <text x="560" y="210" font-size="10" font-weight="bold" fill="#c0392b">inf_emb </text>
+  <rect x="621" y="201" width="117" height="9" fill="#e74c3c" rx="1"/>
+  <text x="741" y="210" font-size="10" fill="#aaa">0.979</text>
+
+  <line x1="558" y1="220" x2="775" y2="220" stroke="#eee" stroke-width="1"/>
+
+  <!-- Key metrics -->
+  <text x="560" y="237" font-size="11" font-weight="bold" fill="#1a1a2e">Confirmed metrics</text>
+  <text x="560" y="254" font-size="10" fill="#1e8449">✓  zero_inf_dist   2.000</text>
+  <text x="560" y="269" font-size="10" fill="#1e8449">✓  V_create        1.000</text>
+  <text x="560" y="284" font-size="10" fill="#1e8449">✓  V_recover       0.976</text>
+  <text x="560" y="299" font-size="10" fill="#1e8449">✓  V_preserve      1.000</text>
+  <text x="560" y="314" font-size="10" fill="#1e8449">✓  V_distinguish   0.994</text>
+  <text x="560" y="329" font-size="10" fill="#1e8449">✓  funct_confusion −0.280</text>
+  <text x="560" y="344" font-size="10" fill="#1e8449">✓  value_ordering  0.985</text>
+  <text x="560" y="359" font-size="9"  fill="#aaa">mean across seeds {42, 7, 123}</text>
+
+  <line x1="558" y1="369" x2="775" y2="369" stroke="#eee" stroke-width="1"/>
+
+  <!-- Design notes -->
+  <text x="560" y="386" font-size="11" font-weight="bold" fill="#1a1a2e">Design (E-025)</text>
+  <text x="560" y="402" font-size="9"  fill="#555">dim=128  hidden=512  FLAT</text>
+  <text x="560" y="416" font-size="9"  fill="#555">norm_encode=True  C=3.0</text>
+  <text x="560" y="430" font-size="9"  fill="#555">contrastive_weight=0.5</text>
+  <text x="560" y="444" font-size="9"  fill="#555">extended_value_loss (latitude)</text>
+  <text x="560" y="458" font-size="9"  fill="#555">inf_create/recover/preserve probs</text>
+
+  <line x1="558" y1="468" x2="775" y2="468" stroke="#eee" stroke-width="1"/>
+
+  <!-- Topology note -->
+  <text x="560" y="484" font-size="10" font-weight="bold" fill="#7d3c98">Topology</text>
+  <text x="560" y="499" font-size="9"  fill="#666">ℝ ∪ {∞}  ≅  closed ball</text>
+  <text x="560" y="513" font-size="9"  fill="#666">e(0) = origin  (south pole)</text>
+  <text x="560" y="527" font-size="9"  fill="#666">inf_emb ≈ boundary  (north)</text>
+  <text x="560" y="541" font-size="9"  fill="#666">finite n → interior,  ordered</text>
+  <text x="560" y="555" font-size="9"  fill="#666">by norm = tanh(log₁₀(n+1)/C)</text>
+
+</svg>

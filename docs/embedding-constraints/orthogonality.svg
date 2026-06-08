@@ -1,0 +1,98 @@
+<svg viewBox="0 0 500 360" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+  <text x="250" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Orthogonality Constraints</text>
+  <text x="250" y="46" text-anchor="middle" font-size="11" fill="#555">W ᵀW = I  — factor groups are uncorrelated</text>
+
+  <!-- Left panel: Gram matrix heatmap -->
+  <text x="90" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">Gram matrix  WᵀW</text>
+
+  <!-- 4x4 heatmap cells -->
+  <!-- Row/col labels -->
+  <text x="45" y="102" text-anchor="middle" font-size="9" fill="#555">e₁</text>
+  <text x="45" y="126" text-anchor="middle" font-size="9" fill="#555">e₂</text>
+  <text x="45" y="150" text-anchor="middle" font-size="9" fill="#555">e₃</text>
+  <text x="45" y="174" text-anchor="middle" font-size="9" fill="#555">e₄</text>
+  <text x="66"  y="88" text-anchor="middle" font-size="9" fill="#555">e₁</text>
+  <text x="90"  y="88" text-anchor="middle" font-size="9" fill="#555">e₂</text>
+  <text x="114" y="88" text-anchor="middle" font-size="9" fill="#555">e₃</text>
+  <text x="138" y="88" text-anchor="middle" font-size="9" fill="#555">e₄</text>
+
+  <!-- Diagonal (=1, dark blue) -->
+  <rect x="55" y="91" width="22" height="22" fill="#4361ee" rx="2"/>
+  <rect x="79" y="115" width="22" height="22" fill="#4361ee" rx="2"/>
+  <rect x="103" y="139" width="22" height="22" fill="#4361ee" rx="2"/>
+  <rect x="127" y="163" width="22" height="22" fill="#4361ee" rx="2"/>
+  <!-- Off-diagonal (≈0, light) -->
+  <rect x="79" y="91" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="103" y="91" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="127" y="91" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="55" y="115" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="103" y="115" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="127" y="115" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="55" y="139" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="79" y="139" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="127" y="139" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="55" y="163" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="79" y="163" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <rect x="103" y="163" width="22" height="22" fill="#e8eaf6" rx="2"/>
+  <!-- Cell values -->
+  <text x="66" y="106" text-anchor="middle" font-size="8" fill="#fff">1.0</text>
+  <text x="90" y="130" text-anchor="middle" font-size="8" fill="#fff">1.0</text>
+  <text x="114" y="154" text-anchor="middle" font-size="8" fill="#fff">1.0</text>
+  <text x="138" y="178" text-anchor="middle" font-size="8" fill="#fff">1.0</text>
+  <text x="90" y="106" text-anchor="middle" font-size="8" fill="#888">0</text>
+  <text x="114" y="106" text-anchor="middle" font-size="8" fill="#888">0</text>
+  <text x="138" y="106" text-anchor="middle" font-size="8" fill="#888">0</text>
+  <text x="66" y="130" text-anchor="middle" font-size="8" fill="#888">0</text>
+  <text x="90" y="154" text-anchor="middle" font-size="8" fill="#888">0</text>
+
+  <!-- Right panel: 2D orthogonal axes -->
+  <text x="360" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#333">Factor subspaces</text>
+
+  <line x1="260" y1="200" x2="460" y2="200" stroke="#ccc" stroke-width="1"/>
+  <line x1="360" y1="100" x2="360" y2="280" stroke="#ccc" stroke-width="1"/>
+
+  <!-- Factor 1 axis -->
+  <line x1="360" y1="200" x2="440" y2="145" stroke="#4361ee" stroke-width="2.5" marker-end="url(#arrowB)"/>
+  <text x="448" y="142" font-size="10" fill="#4361ee">f₁</text>
+
+  <!-- Factor 2 axis (perpendicular) -->
+  <line x1="360" y1="200" x2="305" y2="140" stroke="#e63946" stroke-width="2.5" marker-end="url(#arrowR)"/>
+  <text x="293" y="136" font-size="10" fill="#e63946">f₂</text>
+
+  <!-- Factor 3 axis -->
+  <line x1="360" y1="200" x2="360" y2="130" stroke="#2dc653" stroke-width="2.5" marker-end="url(#arrowG)"/>
+  <text x="365" y="126" font-size="10" fill="#2dc653">f₃</text>
+
+  <!-- Right angle marks -->
+  <rect x="360" y="191" width="8" height="8" fill="none" stroke="#888" stroke-width="1"/>
+  <path d="M422,152 L415,148 L418,141" fill="none" stroke="#888" stroke-width="1"/>
+
+  <!-- Corr penalty annotation -->
+  <text x="360" y="242" text-anchor="middle" font-size="10" fill="#333">⟨fᵢ, fⱼ⟩ = 0  for i≠j</text>
+  <text x="360" y="258" text-anchor="middle" font-size="10" fill="#555">Decorrelated features</text>
+
+  <!-- Left lower: properties -->
+  <text x="90" y="220" text-anchor="middle" font-size="10" fill="#333">Penalty:</text>
+  <text x="90" y="236" text-anchor="middle" font-size="10" fill="#4361ee">‖WᵀW - I‖²_F</text>
+  <text x="90" y="256" text-anchor="middle" font-size="10" fill="#333">= Σ_{i≠j} ‖wᵢ·wⱼ‖²</text>
+  <text x="90" y="276" text-anchor="middle" font-size="10" fill="#555">Mutual info ≈ 0</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#4361ee"/>
+    </marker>
+    <marker id="arrowR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#e63946"/>
+    </marker>
+    <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#2dc653"/>
+    </marker>
+  </defs>
+
+  <!-- Formula box -->
+  <rect x="30" y="305" width="440" height="42" rx="5" fill="#1a1a2e" opacity="0.06" stroke="#4361ee" stroke-width="1"/>
+  <text x="250" y="321" text-anchor="middle" font-size="10" fill="#1a1a2e">WᵀW = I  ⟹  each column is a unit vector, all pairwise orthogonal</text>
+  <text x="250" y="338" text-anchor="middle" font-size="10" fill="#555">Gram-Schmidt init  |  Stiefel manifold opt  |  Used in: disentanglement, ICA, PCA heads</text>
+</svg>

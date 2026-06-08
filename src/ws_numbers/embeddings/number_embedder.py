@@ -12,6 +12,7 @@ so large numbers can occupy distinct directions in ℝ^d.
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch import Tensor
 
 from ws_numbers.embeddings.space import EmbeddingSpace, project
@@ -24,6 +25,12 @@ class NumberEmbedder(nn.Module):
         dim: Embedding dimension d.
         hidden: Hidden layer width.
         space: Geometry of the output space (FLAT or SPHERICAL).
+        hyp_scale: Pre-projection scale for HYPERBOLIC space.
+        norm_encode: If True, scale the unit-direction output by
+            tanh(log10(|x|+1) / norm_encode_C) so L2 norm encodes magnitude.
+            e(0) → zero vector (norm=0); e(∞ surrogate) → norm approaches 1.
+            inf_emb (unit norm=1) is then structurally at the boundary.
+        norm_encode_C: Scale for norm_encode (default 3.0).
     """
 
     def __init__(
@@ -32,11 +39,15 @@ class NumberEmbedder(nn.Module):
         hidden: int = 128,
         space: EmbeddingSpace = EmbeddingSpace.FLAT,
         hyp_scale: float = 1.0,
+        norm_encode: bool = False,
+        norm_encode_C: float = 3.0,
     ) -> None:
         super().__init__()
         self.dim = dim
         self.space = space
-        self.hyp_scale = hyp_scale  # pre-projection scale for HYPERBOLIC space
+        self.hyp_scale = hyp_scale
+        self.norm_encode = norm_encode
+        self.norm_encode_C = norm_encode_C
         self.net = nn.Sequential(
             nn.Linear(1, hidden),
             nn.ReLU(),
@@ -54,14 +65,20 @@ class NumberEmbedder(nn.Module):
 
         Returns:
             Shape (d,) or (N, d) embedding tensor.
-            FLAT:       LayerNorm output — zero-mean, unit-variance across d,
-                        but unbounded norm — distinct large numbers stay distinct.
-            SPHERICAL:  L2-normalised LayerNorm output — unit-norm on S^d.
+            FLAT:        LayerNorm output (unbounded norm).
+            SPHERICAL:   L2-normalised — unit-norm on S^d.
+            norm_encode: direction normalised, then scaled by tanh(log10(|x|+1)/C).
+                         L2 norm encodes magnitude; e(0)=zero vector, inf_emb stays at 1.
         """
         scalar = x.dim() == 0
         x_in = x.float().reshape(-1, 1)
-        raw = self.net(x_in)          # (N, d)  — LayerNorm applied inside net
+        raw = self.net(x_in)                    # (N, d)
         if self.hyp_scale != 1.0:
-            raw = raw * self.hyp_scale  # keep norms inside Poincaré ball interior
+            raw = raw * self.hyp_scale
         out = project(raw, self.space)
+        if self.norm_encode:
+            scale = torch.tanh(
+                torch.log10(x.float().abs().reshape(-1) + 1.0) / self.norm_encode_C
+            ).unsqueeze(-1)                     # (N, 1) in [0, 1)
+            out = F.normalize(out, dim=-1) * scale
         return out.squeeze(0) if scalar else out

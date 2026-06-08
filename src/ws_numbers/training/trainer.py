@@ -157,6 +157,25 @@ class TrainerConfig:
     #   C=2: e(10000) target_sim=0.89  (E-021)
     #   C=3: e(10000) target_sim=0.74  (E-022, more gap)
     extended_value_C: float = 2.0
+    # E-023: Contrastive divider loss.
+    # For each inf_create item (a/0 → inf_emb), also compute div(e(a), e(large_b)) where
+    # large_b ~ Uniform(1000, 10000). Penalise cosine similarity between the two outputs:
+    #   contrastive_loss = mean cosine_sim(div(e(a), inf_emb), div(e(a), e(large_b)))
+    # Forces the divider to distinguish ∞ as denominator from large finite denominators
+    # even when their embeddings are angularly close (e(10000) sim≈0.7 to inf_n).
+    contrastive_weight: float = 0.0
+    # E-024: Norm-encoded embeddings.
+    # Scale each finite embedding by tanh(log10(|n|+1)/C) before it enters the divider
+    # and value loss. inf_emb retains its unit norm (scale=1.0). This makes inf_emb
+    # structurally distinguishable by L2 norm, not just direction:
+    #   e(0)     → scale≈0.00  (south pole, near-zero vector)
+    #   e(1)     → scale≈0.29
+    #   e(100)   → scale≈0.76
+    #   e(10000) → scale≈0.92
+    #   inf_emb  → scale=1.00  (unit norm — qualitatively at the boundary)
+    # norm_encode_C controls the spread (independent of extended_value_C).
+    norm_encode: bool = False
+    norm_encode_C: float = 3.0
     output_dir: Path = field(default_factory=lambda: Path("results"))
 
 
@@ -168,7 +187,9 @@ class Trainer:
         self._seed_everything(config.seed)
 
         self.embedder = NumberEmbedder(dim=config.dim, hidden=config.hidden,
-                                       space=config.space, hyp_scale=config.hyp_scale)
+                                       space=config.space, hyp_scale=config.hyp_scale,
+                                       norm_encode=config.norm_encode,
+                                       norm_encode_C=config.norm_encode_C)
         if config.stratified:
             self.divider = StratifiedDivide(dim=config.dim, hidden=config.hidden)
         elif config.iterative:
@@ -207,11 +228,12 @@ class Trainer:
         self.out_dir.mkdir(parents=True, exist_ok=True)
 
         logger.info(
-            "Trainer init | experiment=%s seed=%d dim=%d space=%s hyp_scale=%.3f disc=%s sph_divide=%s stratified=%s iterative=%s(steps=%d) extended_reals=%s value_weight=%.2f anchor_weight=%.2f device=%s",
+            "Trainer init | experiment=%s seed=%d dim=%d space=%s hyp_scale=%.3f disc=%s sph_divide=%s stratified=%s iterative=%s(steps=%d) extended_reals=%s value_weight=%.2f anchor_weight=%.2f contrastive_weight=%.2f norm_encode=%s(C=%.1f) device=%s",
             config.experiment_id, config.seed, config.dim, config.space.value,
             config.hyp_scale, config.disc_type, config.spherical_divide,
             config.stratified, config.iterative, config.iterative_steps,
             config.extended_reals, config.value_loss_weight, config.anchor_weight,
+            config.contrastive_weight, config.norm_encode, config.norm_encode_C,
             _device_label(),
         )
 
@@ -318,6 +340,9 @@ class Trainer:
                 # inf_emb is used as both input embedding (when a=∞ or b=∞)
                 # and output target (when result=∞). disc_loss includes inf_emb
                 # naturally so it gets pushed away from all finite embeddings.
+                # E-025: norm_encode is baked into NumberEmbedder so inf_emb (norm=1)
+                # is structurally distinct from all finite e(n) everywhere, including
+                # at validation time. e(0) → zero vector (tanh(0)=0) — strong create signal.
                 inf_n = F.normalize(self.inf_emb, dim=-1)  # (d,)
                 B = self.cfg.batch_size
 
@@ -329,40 +354,47 @@ class Trainer:
                     r < self.cfg.inf_create_prob + self.cfg.inf_recover_prob + self.cfg.inf_preserve_prob)
                 is_regular  = ~(is_create | is_recover | is_preserve)
 
-                # Build input embeddings per item
-                # Regular and create: e_a = embedder(a)
-                # Preserve:           e_a = inf_n  (numerator is ∞)
-                # Recover:            e_a = embedder(a)  (numerator is finite)
-                e_a_reg = e_a  # already computed above
+                # Build input embeddings per item.
+                # norm_encode is baked into embedder — e_a/e_b already have correct norms.
+                # Preserve: replace numerator with inf_n (unit norm).
                 e_a_full = torch.where(
-                    is_preserve.unsqueeze(-1).expand_as(e_a_reg),
-                    inf_n.unsqueeze(0).expand_as(e_a_reg),
-                    e_a_reg
+                    is_preserve.unsqueeze(-1).expand_as(e_a),
+                    inf_n.unsqueeze(0).expand_as(e_a),
+                    e_a
                 )
 
                 # Denominator embeddings:
-                # Regular:  e_b = embedder(b)
-                # Create:   e_b = embedder(0)  — divide(e(a), e(0)) → inf_n
-                # Recover:  e_b = inf_n        — divide(e(a), inf_n) → e(0)
-                # Preserve: e_b = embedder(b)
+                # Create:   e(0) — zero vector when norm_encode (tanh(0)=0); strong signal
+                # Recover:  inf_n (unit norm)
+                # Regular/Preserve: e_b (embedder output)
                 e_zero = self.embedder(torch.zeros(B, device=device))
                 e_b_full = e_b.clone()
                 e_b_full[is_create]  = e_zero[is_create]
                 e_b_full[is_recover] = inf_n.unsqueeze(0).expand(is_recover.sum(), -1)
 
                 # Target embeddings:
-                # Regular:  e(a/b)
-                # Create:   inf_n
-                # Recover:  e(0)  — use embedder(0) as target
+                # Regular:  e(a/b) — correct norm from embedder
+                # Create:   inf_n  — unit norm target
+                # Recover:  e(0)   — zero vector target (norm_encode) or embedder(0)
                 # Preserve: inf_n
-                e_zero_target = self.embedder(torch.zeros(B, device=device))
                 target = e_q.clone()
                 target[is_create]   = inf_n.unsqueeze(0).expand(is_create.sum(), -1)
-                target[is_recover]  = e_zero_target[is_recover]
+                target[is_recover]  = e_zero[is_recover]
                 target[is_preserve] = inf_n.unsqueeze(0).expand(is_preserve.sum(), -1)
 
                 pred     = self.divider(e_a_full, e_b_full)
                 div_loss = embedding_mse_loss(pred, target)
+
+                # E-023: Contrastive loss — for inf_create items, sample a large finite
+                # denominator and penalise similarity between div(a,inf) and div(a,large).
+                contrastive_loss = torch.tensor(0.0, device=device)
+                if self.cfg.contrastive_weight > 0.0 and is_create.any():
+                    n_create = is_create.sum().item()
+                    large_b = torch.empty(n_create, device=device).uniform_(1000.0, 10000.0)
+                    e_large_b = self.embedder(large_b)
+                    create_out    = F.normalize(pred[is_create], dim=-1)
+                    large_div_out = F.normalize(self.divider(e_a_full[is_create], e_large_b), dim=-1)
+                    contrastive_loss = F.cosine_similarity(create_out, large_div_out).mean()
 
                 # Value loss: geometry-dependent.
                 # "extended_value": places each e(n) at a specific latitude relative
@@ -381,7 +413,9 @@ class Trainer:
                     aug_embeds = torch.cat([all_embeds, inf_batch], dim=0)
                     val_loss = pairwise_cosine_discrimination_loss(aug_embeds)
 
-                loss = div_loss + self.cfg.value_loss_weight * val_loss
+                loss = (div_loss
+                        + self.cfg.value_loss_weight    * val_loss
+                        + self.cfg.contrastive_weight   * contrastive_loss)
 
             elif self.cfg.product_inf:
                 # E-018: product infinity coordinate.

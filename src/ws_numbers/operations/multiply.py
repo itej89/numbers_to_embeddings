@@ -13,8 +13,9 @@ class LearnedMultiply(nn.Module):
         self.net = nn.Sequential(
             nn.Linear(dim * 2, hidden),
             nn.ReLU(),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
             nn.Linear(hidden, dim),
-            nn.Tanh(),
         )
 
     def forward(self, e_a: Tensor, e_b: Tensor) -> Tensor:

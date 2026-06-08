@@ -1,0 +1,64 @@
+<svg viewBox="0 0 500 360" xmlns="http://www.w3.org/2000/svg" font-family="monospace">
+  <rect width="500" height="360" fill="#f8f9fc"/>
+  <text x="250" y="28" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Monotonicity Constraints</text>
+  <text x="250" y="46" text-anchor="middle" font-size="11" fill="#555">if a &lt; b  then  φ(e(a)) &lt; φ(e(b))  — order preserved in embedding</text>
+
+  <!-- Axes -->
+  <line x1="50" y1="260" x2="460" y2="260" stroke="#aaa" stroke-width="1.5"/>
+  <line x1="50" y1="260" x2="50" y2="70" stroke="#aaa" stroke-width="1.5"/>
+  <text x="462" y="264" font-size="11" fill="#555">x</text>
+  <text x="36" y="68" font-size="11" fill="#555">e</text>
+
+  <!-- X tick marks -->
+  <text x="100" y="275" text-anchor="middle" font-size="9" fill="#777">1</text>
+  <text x="180" y="275" text-anchor="middle" font-size="9" fill="#777">10</text>
+  <text x="270" y="275" text-anchor="middle" font-size="9" fill="#777">100</text>
+  <text x="370" y="275" text-anchor="middle" font-size="9" fill="#777">1000</text>
+
+  <!-- Monotone curve (good, blue) -->
+  <path d="M50,240 C70,220 100,200 150,175 C200,150 240,130 290,110 C330,95 380,85 440,80"
+        fill="none" stroke="#4361ee" stroke-width="2.5"/>
+  <text x="445" y="78" font-size="10" fill="#4361ee">φ(e(x))</text>
+  <text x="445" y="90" font-size="9" fill="#4361ee">monotone ✓</text>
+
+  <!-- Non-monotone curve (bad, red dashed) -->
+  <path d="M50,200 C80,160 130,110 180,140 C220,165 250,155 300,130 C340,110 390,140 440,100"
+        fill="none" stroke="#e63946" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="445" y="100" font-size="9" fill="#e63946">non-monotone ✗</text>
+
+  <!-- Vertical ordering arrows at two points -->
+  <circle cx="180" cy="175" r="4" fill="#4361ee"/>
+  <circle cx="270" cy="128" r="4" fill="#4361ee"/>
+  <line x1="180" y1="175" x2="270" y2="128" stroke="#4361ee" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="224" y="143" text-anchor="middle" font-size="9" fill="#4361ee">φ(e(10)) &lt; φ(e(100))</text>
+
+  <!-- Violation markers on red curve -->
+  <circle cx="180" cy="140" r="4" fill="#e63946"/>
+  <circle cx="130" cy="110" r="4" fill="#e63946"/>
+  <line x1="130" y1="248" x2="130" y2="116" stroke="#e63946" stroke-width="1" stroke-dasharray="2,2" opacity="0.5"/>
+  <line x1="180" y1="248" x2="180" y2="146" stroke="#e63946" stroke-width="1" stroke-dasharray="2,2" opacity="0.5"/>
+  <text x="155" y="245" text-anchor="middle" font-size="8" fill="#e63946">inversion!</text>
+
+  <!-- Right panel: norm-encode monotonicity (ws_numbers) -->
+  <rect x="0" y="0" width="0" height="0"/> <!-- placeholder -->
+
+  <!-- Legend box -->
+  <rect x="55" y="80" width="180" height="55" rx="4" fill="#fff" stroke="#ddd" stroke-width="1"/>
+  <line x1="65" y1="95" x2="95" y2="95" stroke="#4361ee" stroke-width="2.5"/>
+  <text x="100" y="99" font-size="9" fill="#333">Monotone embedding</text>
+  <line x1="65" y1="114" x2="95" y2="114" stroke="#e63946" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="100" y="118" font-size="9" fill="#333">Non-monotone (violates)</text>
+
+  <!-- ws_numbers connection note -->
+  <rect x="310" y="155" width="175" height="90" rx="5" fill="#fff" stroke="#4361ee" stroke-width="1" opacity="0.95"/>
+  <text x="395" y="172" text-anchor="middle" font-size="9" font-weight="bold" fill="#4361ee">ws_numbers: norm_encode</text>
+  <text x="395" y="188" text-anchor="middle" font-size="9" fill="#333">‖e(n)‖ = tanh(log₁₀(n+1)/C)</text>
+  <text x="395" y="204" text-anchor="middle" font-size="9" fill="#333">strictly ↑ in n ≥ 0</text>
+  <text x="395" y="220" text-anchor="middle" font-size="9" fill="#555">e(0)=0, e(∞)→unit</text>
+  <text x="395" y="236" text-anchor="middle" font-size="9" fill="#2dc653">value_ordering = 0.997 ✓</text>
+
+  <!-- Formula box -->
+  <rect x="30" y="305" width="440" height="42" rx="5" fill="#1a1a2e" opacity="0.06" stroke="#4361ee" stroke-width="1"/>
+  <text x="250" y="321" text-anchor="middle" font-size="10" fill="#1a1a2e">Enforcement:  L_mono = Σ max(0, φ(e(a)) - φ(e(b)))  for sampled pairs a &lt; b</text>
+  <text x="250" y="338" text-anchor="middle" font-size="10" fill="#555">Or bake in: φ = cumsum(softplus(w))  — guaranteed monotone by construction</text>
+</svg>

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 360" width="500" height="360">
+  <!-- Background -->
+  <rect width="500" height="360" fill="#f8f9fc"/>
+
+  <!-- Title -->
+  <text x="250" y="28" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#1a1a2e">LayerNorm — Zero Mean, Unit Variance per Vector</text>
+
+  <!-- ====== LEFT PANEL: Before ====== -->
+  <!-- Panel background -->
+  <rect x="45" y="45" width="195" height="240" rx="4" fill="#fff" stroke="#ddd" stroke-width="1"/>
+
+  <!-- "Before" label -->
+  <text x="142" y="65" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#7f8c8d">Before</text>
+
+  <!-- Zero line at y=195 -->
+  <line x1="55" y1="195" x2="232" y2="195" stroke="#1c2833" stroke-width="1.2"/>
+
+  <!-- Bar 1: value=3.2, height=48 upward, x=70, grey -->
+  <rect x="60" y="147" width="18" height="48" fill="#7f8c8d" rx="1"/>
+  <text x="69" y="143" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">3.2</text>
+
+  <!-- Bar 2: value=-1.1, height=17 downward, x=100, red -->
+  <rect x="91" y="195" width="18" height="17" fill="#c0392b" rx="1"/>
+  <text x="100" y="223" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">-1.1</text>
+
+  <!-- Bar 3: value=5.8, height=87 upward, x=130, grey -->
+  <rect x="122" y="108" width="18" height="87" fill="#7f8c8d" rx="1"/>
+  <text x="131" y="104" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">5.8</text>
+
+  <!-- Bar 4: value=0.4, height=6 upward, x=160, grey -->
+  <rect x="153" y="189" width="18" height="6" fill="#7f8c8d" rx="1"/>
+  <text x="162" y="185" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">0.4</text>
+
+  <!-- Bar 5: value=-2.3, height=35 downward, x=190, red -->
+  <rect x="184" y="195" width="18" height="35" fill="#c0392b" rx="1"/>
+  <text x="193" y="243" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">-2.3</text>
+
+  <!-- Bar 6: value=4.1, height=62 upward, x=220, grey -->
+  <rect x="215" y="133" width="18" height="62" fill="#7f8c8d" rx="1"/>
+  <text x="224" y="129" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#555">4.1</text>
+
+  <!-- Stats labels at bottom of left panel -->
+  <text x="142" y="258" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#7f8c8d">mean = 1.68</text>
+  <text x="142" y="272" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#7f8c8d">std = 3.07</text>
+
+  <!-- ====== ARROW + LABEL ====== -->
+  <!-- Arrow body -->
+  <line x1="248" y1="182" x2="267" y2="182" stroke="#1c2833" stroke-width="3"/>
+  <!-- Arrow head -->
+  <polygon points="267,182 260,177 260,187" fill="#1c2833"/>
+  <!-- LayerNorm label above arrow -->
+  <text x="257" y="172" text-anchor="middle" font-family="monospace" font-size="8" font-weight="bold" fill="#1c2833">LayerNorm</text>
+
+  <!-- ====== RIGHT PANEL: After ====== -->
+  <!-- Panel background -->
+  <rect x="268" y="45" width="192" height="240" rx="4" fill="#fff" stroke="#ddd" stroke-width="1"/>
+
+  <!-- "After" label -->
+  <text x="364" y="65" text-anchor="middle" font-family="monospace" font-size="11" font-weight="bold" fill="#2471a3">After</text>
+
+  <!-- Zero line at y=195 -->
+  <line x1="275" y1="195" x2="455" y2="195" stroke="#1c2833" stroke-width="1.2"/>
+
+  <!-- Normalized values (scale=50px per unit, zero at y=195):
+       0.495  → height=25 up  → y: 170 to 195
+      -0.905  → height=45 down → y: 195 to 240
+       1.340  → height=67 up  → y: 128 to 195
+      -0.416  → height=21 down → y: 195 to 216
+      -1.294  → height=65 down → y: 195 to 260
+       0.788  → height=39 up  → y: 156 to 195
+       x positions: 290,320,350,380,410,440, width=20 -->
+
+  <!-- Bar 1: 0.495 positive, blue -->
+  <rect x="280" y="170" width="20" height="25" fill="#2471a3" rx="1"/>
+  <text x="290" y="163" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#2471a3">0.50</text>
+
+  <!-- Bar 2: -0.905 negative, red -->
+  <rect x="310" y="195" width="20" height="45" fill="#c0392b" rx="1"/>
+  <text x="320" y="253" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#c0392b">-0.91</text>
+
+  <!-- Bar 3: 1.340 positive, blue -->
+  <rect x="340" y="128" width="20" height="67" fill="#2471a3" rx="1"/>
+  <text x="350" y="122" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#2471a3">1.34</text>
+
+  <!-- Bar 4: -0.416 negative, red -->
+  <rect x="370" y="195" width="20" height="21" fill="#c0392b" rx="1"/>
+  <text x="380" y="227" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#c0392b">-0.42</text>
+
+  <!-- Bar 5: -1.294 negative, red -->
+  <rect x="400" y="195" width="20" height="65" fill="#c0392b" rx="1"/>
+  <text x="410" y="272" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#c0392b">-1.29</text>
+
+  <!-- Bar 6: 0.788 positive, blue -->
+  <rect x="430" y="156" width="20" height="39" fill="#2471a3" rx="1"/>
+  <text x="440" y="149" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#2471a3">0.79</text>
+
+  <!-- Stats labels at bottom of right panel -->
+  <text x="364" y="258" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#2471a3">mean = 0.00</text>
+  <text x="364" y="272" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#2471a3">std = 1.00</text>
+
+  <!-- ====== Formula box ====== -->
+  <rect x="22" y="298" width="456" height="22" rx="4" fill="#f0f0f4" stroke="#ddd"/>
+  <text x="250" y="313" text-anchor="middle" font-family="monospace" font-size="9" fill="#1a1a2e">(x - mean(x)) / std(x)   across d dims of one vector — no magnitude ceiling</text>
+
+  <!-- Divider line between panels area -->
+  <line x1="250" y1="48" x2="250" y2="283" stroke="#ddd" stroke-width="1" stroke-dasharray="4,3"/>
+</svg>
