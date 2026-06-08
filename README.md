@@ -1,4 +1,4 @@
-# ws_numbers
+# numbers_to_embeddings
 
 Neural embeddings of natural numbers — exploring whether arithmetic singularities (division by zero, indeterminate forms) can have well-defined geometric representations in a learned latent space.
 
